@@ -21,8 +21,15 @@ import (
 
 // Config holds user preferences
 type Config struct {
-	HomeFolder string                `json:"homeFolder"`
-	ExportJobs map[string]*ExportJob `json:"exportJobs,omitempty"`
+	HomeFolder        string                `json:"homeFolder"`
+	ExportJobs        map[string]*ExportJob `json:"exportJobs,omitempty"`
+	ExportPreferences *ExportPreferences    `json:"exportPreferences,omitempty"`
+}
+
+// ExportPreferences holds user's export settings
+type ExportPreferences struct {
+	Preset     string `json:"preset"`     // "10mb", "25mb", or "custom"
+	TargetSize int    `json:"targetSize"` // In MB
 }
 
 // ExportJob represents an export task
@@ -379,8 +386,9 @@ func (a *App) processExport(jobID, sourcePath string) {
 
 // calculateBitrate calculates video bitrate to hit target file size
 func (a *App) calculateBitrate(targetSizeMB int, durationSeconds float64) int {
-	// Target size in bits
-	targetBits := float64(targetSizeMB) * 8 * 1024 * 1024
+	// Reduce target by 10% to account for container overhead, bitrate variance, and metadata
+	// This ensures the final file stays under the user's target size
+	targetBits := float64(targetSizeMB) * 8 * 1024 * 1024 * 0.90
 
 	// Reserve space for audio (128kbps)
 	audioBits := 128 * 1024 * durationSeconds
@@ -495,6 +503,27 @@ func (a *App) SelectExportFolder() (string, error) {
 // GetHomeFolder returns the currently set home folder
 func (a *App) GetHomeFolder() string {
 	return a.config.HomeFolder
+}
+
+// GetExportPreferences returns the user's saved export preferences
+func (a *App) GetExportPreferences() *ExportPreferences {
+	if a.config.ExportPreferences == nil {
+		// Return default preferences
+		return &ExportPreferences{
+			Preset:     "10mb",
+			TargetSize: 10,
+		}
+	}
+	return a.config.ExportPreferences
+}
+
+// SaveExportPreferences saves the user's export preferences
+func (a *App) SaveExportPreferences(preset string, targetSize int) error {
+	a.config.ExportPreferences = &ExportPreferences{
+		Preset:     preset,
+		TargetSize: targetSize,
+	}
+	return a.saveConfig()
 }
 
 // OpenExportedVideo opens the exported video file with the default application

@@ -9,7 +9,12 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { SelectExportFolder, StartExport } from "../../../wailsjs/go/main/App";
+import {
+  SelectExportFolder,
+  StartExport,
+  GetExportPreferences,
+  SaveExportPreferences,
+} from "../../../wailsjs/go/main/App";
 import { formatTime } from "@/lib/formatters";
 
 interface ExportDialogProps {
@@ -38,14 +43,23 @@ export function ExportDialog({
     return `${nameWithoutExt}_clip`;
   }, [currentVideoFileName]);
 
-  // Internal state - initialize with defaults
-  // These will reset when the component unmounts/remounts (dialog closes/opens)
+  // State
   const [exportPath, setExportPath] = useState("");
   const [exportName, setExportName] = useState(() => defaultExportName);
-  const [targetSize, setTargetSize] = useState("25");
-  const [preset, setPreset] = useState<
-    "discord-free" | "discord-nitro" | "custom"
-  >("discord-nitro");
+  const [targetSize, setTargetSize] = useState("10");
+  const [preset, setPreset] = useState<"10mb" | "25mb" | "custom">("10mb");
+
+  // Load preferences from backend on mount
+  useEffect(() => {
+    GetExportPreferences()
+      .then((prefs) => {
+        if (prefs) {
+          setPreset(prefs.preset as "10mb" | "25mb" | "custom");
+          setTargetSize(prefs.targetSize.toString());
+        }
+      })
+      .catch((err) => console.error("Failed to load export preferences:", err));
+  }, []);
 
   // Reset export name when video changes while dialog is open
   useEffect(() => {
@@ -66,14 +80,36 @@ export function ExportDialog({
     }
   };
 
-  const handlePresetChange = (
-    newPreset: "discord-free" | "discord-nitro" | "custom",
-  ) => {
+  const handlePresetChange = async (newPreset: "10mb" | "25mb" | "custom") => {
     setPreset(newPreset);
-    if (newPreset === "discord-free") {
-      setTargetSize("8");
-    } else if (newPreset === "discord-nitro") {
+
+    let newSize = targetSize;
+    if (newPreset === "10mb") {
+      newSize = "10";
+      setTargetSize("10");
+    } else if (newPreset === "25mb") {
+      newSize = "25";
       setTargetSize("25");
+    }
+
+    // Save to backend
+    try {
+      await SaveExportPreferences(newPreset, parseInt(newSize));
+    } catch (err) {
+      console.error("Failed to save export preferences:", err);
+    }
+  };
+
+  const handleTargetSizeChange = async (newSize: string) => {
+    setTargetSize(newSize);
+
+    // Save to backend if custom preset
+    if (preset === "custom") {
+      try {
+        await SaveExportPreferences(preset, parseInt(newSize));
+      } catch (err) {
+        console.error("Failed to save export preferences:", err);
+      }
     }
   };
 
@@ -158,29 +194,25 @@ export function ExportDialog({
             <div className="grid grid-cols-3 gap-2">
               <button
                 type="button"
-                onClick={() => handlePresetChange("discord-free")}
+                onClick={() => handlePresetChange("10mb")}
                 className={`w-full px-3 py-2 rounded-md text-sm font-medium transition-colors ${
-                  preset === "discord-free"
+                  preset === "10mb"
                     ? "bg-blue-600 text-white hover:bg-blue-500"
                     : "bg-slate-700 text-white hover:bg-slate-600 border border-slate-600"
                 }`}
               >
-                Discord Free
-                <br />
-                <span className="text-xs opacity-80">8 MB</span>
+                10 MB
               </button>
               <button
                 type="button"
-                onClick={() => handlePresetChange("discord-nitro")}
+                onClick={() => handlePresetChange("25mb")}
                 className={`w-full px-3 py-2 rounded-md text-sm font-medium transition-colors ${
-                  preset === "discord-nitro"
+                  preset === "25mb"
                     ? "bg-blue-600 text-white hover:bg-blue-500"
                     : "bg-slate-700 text-white hover:bg-slate-600 border border-slate-600"
                 }`}
               >
-                Discord Nitro
-                <br />
-                <span className="text-xs opacity-80">25 MB</span>
+                25 MB
               </button>
               <button
                 type="button"
@@ -210,7 +242,7 @@ export function ExportDialog({
               id="target-size"
               type="number"
               value={targetSize}
-              onChange={(e) => setTargetSize(e.target.value)}
+              onChange={(e) => handleTargetSizeChange(e.target.value)}
               min="1"
               max="500"
               disabled={preset !== "custom"}

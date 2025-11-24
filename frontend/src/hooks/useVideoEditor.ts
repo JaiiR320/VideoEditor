@@ -1,6 +1,27 @@
 import { useState, useRef } from "react";
 
-export function useVideoEditor() {
+export type VideoEditor = {
+  duration: number;
+  currentTime: number;
+  startTime: number;
+  endTime: number;
+  isPlaying: boolean;
+  handleVideoLoaded: (e: React.SyntheticEvent<HTMLVideoElement>) => void;
+  handleTimeUpdate: (e: React.SyntheticEvent<HTMLVideoElement>) => void;
+  handlePlayPause: () => void;
+  handleStop: () => void;
+  handleSetStartTime: () => void;
+  handleSetEndTime: () => void;
+  handleSeekToStart: () => void;
+  handleSeekToEnd: () => void;
+  handleTimelineClick: (e: React.MouseEvent<HTMLDivElement>) => void;
+  handleStartDrag: (e: React.MouseEvent<HTMLDivElement>) => void;
+  handleEndDrag: (e: React.MouseEvent<HTMLDivElement>) => void;
+  handlePlayheadDrag: (e: React.MouseEvent<HTMLDivElement>) => void;
+  resetTrimPoints: () => void;
+};
+
+export function useVideoEditor(): VideoEditor {
   const [duration, setDuration] = useState(0);
   const [currentTime, setCurrentTime] = useState(0);
   const [startTime, setStartTime] = useState(0);

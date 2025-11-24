@@ -1,16 +1,20 @@
 import { Play, Pause, Square, Scissors, Download } from "lucide-react";
 import { main } from "../../../wailsjs/go/models";
-import { useVideoEditor } from "../../hooks/useVideoEditor";
+import type { VideoEditor } from "../../hooks/useVideoEditor";
 
 interface VideoPlayerProps {
   video: main.VideoFileData;
   onExport: () => void;
   canExport: boolean;
+  videoEditor: VideoEditor;
 }
 
-export function VideoPlayer({ video, onExport, canExport }: VideoPlayerProps) {
-  const videoEditor = useVideoEditor();
-
+export function VideoPlayer({
+  video,
+  onExport,
+  canExport,
+  videoEditor,
+}: VideoPlayerProps) {
   return (
     <div
       className="flex-1 flex flex-col bg-black opacity-100"

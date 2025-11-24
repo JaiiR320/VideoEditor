@@ -1,13 +1,12 @@
 import { formatTime } from "@/lib/formatters";
-import { useVideoEditor } from "../../hooks/useVideoEditor";
+import type { VideoEditor } from "../../hooks/useVideoEditor";
 
 interface TimelineProps {
   fileName: string;
+  videoEditor: VideoEditor;
 }
 
-export function Timeline({ fileName }: TimelineProps) {
-  const videoEditor = useVideoEditor();
-
+export function Timeline({ fileName, videoEditor }: TimelineProps) {
   if (videoEditor.duration === 0) {
     return null;
   }

@@ -51,6 +51,20 @@ export namespace main {
 		    return a;
 		}
 	}
+	export class ExportPreferences {
+	    preset: string;
+	    targetSize: number;
+	
+	    static createFrom(source: any = {}) {
+	        return new ExportPreferences(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.preset = source["preset"];
+	        this.targetSize = source["targetSize"];
+	    }
+	}
 	export class VideoFile {
 	    name: string;
 	    path: string;

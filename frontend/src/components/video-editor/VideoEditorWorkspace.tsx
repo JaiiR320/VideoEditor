@@ -74,9 +74,10 @@ export function VideoEditorWorkspace({
           canExport={
             !!currentVideo && videoEditor.startTime < videoEditor.endTime
           }
+          videoEditor={videoEditor}
         />
 
-        <Timeline fileName={currentVideo.fileName} />
+        <Timeline fileName={currentVideo.fileName} videoEditor={videoEditor} />
       </div>
 
       <ExportDialog

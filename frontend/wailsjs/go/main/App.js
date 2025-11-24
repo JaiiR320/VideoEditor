@@ -10,6 +10,10 @@ export function GetExportJobs() {
   return window['go']['main']['App']['GetExportJobs']();
 }
 
+export function GetExportPreferences() {
+  return window['go']['main']['App']['GetExportPreferences']();
+}
+
 export function GetHomeFolder() {
   return window['go']['main']['App']['GetHomeFolder']();
 }
@@ -36,6 +40,10 @@ export function OpenVideoFile() {
 
 export function RefreshVideoList() {
   return window['go']['main']['App']['RefreshVideoList']();
+}
+
+export function SaveExportPreferences(arg1, arg2) {
+  return window['go']['main']['App']['SaveExportPreferences'](arg1, arg2);
 }
 
 export function SelectExportFolder() {

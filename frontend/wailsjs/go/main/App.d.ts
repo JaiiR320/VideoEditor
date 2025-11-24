@@ -6,6 +6,8 @@ export function CancelExport(arg1:string):Promise<void>;
 
 export function GetExportJobs():Promise<Array<main.ExportJob>>;
 
+export function GetExportPreferences():Promise<main.ExportPreferences>;
+
 export function GetHomeFolder():Promise<string>;
 
 export function GetVideosFromHomeFolder():Promise<Array<main.VideoFile>>;
@@ -19,6 +21,8 @@ export function OpenExportedVideo(arg1:string):Promise<void>;
 export function OpenVideoFile():Promise<main.VideoFileData>;
 
 export function RefreshVideoList():Promise<Array<main.VideoFile>>;
+
+export function SaveExportPreferences(arg1:string,arg2:number):Promise<void>;
 
 export function SelectExportFolder():Promise<string>;
 
