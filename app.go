@@ -1,0 +1,555 @@
+package main
+
+import (
+	"context"
+	"encoding/json"
+	"fmt"
+	"math"
+	"net/http"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"strings"
+	"sync"
+	"time"
+
+	"github.com/wailsapp/wails/v2/pkg/runtime"
+)
+
+// Config holds user preferences
+type Config struct {
+	HomeFolder string                `json:"homeFolder"`
+	ExportJobs map[string]*ExportJob `json:"exportJobs,omitempty"`
+}
+
+// ExportJob represents an export task
+type ExportJob struct {
+	ID         string    `json:"id"`
+	FileName   string    `json:"fileName"`
+	Status     string    `json:"status"` // "pending", "processing", "completed", "failed"
+	Progress   float64   `json:"progress"`
+	ErrorMsg   string    `json:"errorMsg,omitempty"`
+	OutputPath string    `json:"outputPath"`
+	StartTime  float64   `json:"startTime"`
+	EndTime    float64   `json:"endTime"`
+	TargetSize int       `json:"targetSize"`
+	ActualSize int64     `json:"actualSize,omitempty"` // Actual file size in bytes
+	CreatedAt  time.Time `json:"createdAt"`
+}
+
+// App struct
+type App struct {
+	ctx             context.Context
+	currentFilePath string
+	server          *http.Server
+	config          *Config
+	configPath      string
+	exportJobs      map[string]*ExportJob
+	exportMutex     sync.RWMutex
+}
+
+// NewApp creates a new App application struct
+func NewApp() *App {
+	return &App{
+		exportJobs: make(map[string]*ExportJob),
+	}
+}
+
+// startup is called when the app starts. The context is saved
+// so we can call the runtime methods
+func (a *App) startup(ctx context.Context) {
+	a.ctx = ctx
+	a.loadConfig()
+	a.startVideoServer()
+}
+
+// loadConfig loads the config from the user's config directory
+func (a *App) loadConfig() {
+	// Get user config directory
+	configDir, err := os.UserConfigDir()
+	if err != nil {
+		fmt.Printf("Failed to get config dir: %v\n", err)
+		a.config = &Config{}
+		return
+	}
+
+	// Create app config directory if it doesn't exist
+	appConfigDir := filepath.Join(configDir, "VideoEditor")
+	os.MkdirAll(appConfigDir, 0755)
+
+	a.configPath = filepath.Join(appConfigDir, "config.json")
+
+	// Load config file
+	data, err := os.ReadFile(a.configPath)
+	if err != nil {
+		// Config doesn't exist yet, create new one
+		a.config = &Config{}
+		return
+	}
+
+	// Parse config
+	var config Config
+	if err := json.Unmarshal(data, &config); err != nil {
+		fmt.Printf("Failed to parse config: %v\n", err)
+		a.config = &Config{}
+		return
+	}
+
+	a.config = &config
+
+	// Load export jobs from config
+	if a.config.ExportJobs != nil {
+		a.exportJobs = a.config.ExportJobs
+	}
+}
+
+// saveConfig saves the config to disk
+func (a *App) saveConfig() error {
+	// Sync export jobs to config before saving
+	a.exportMutex.RLock()
+	a.config.ExportJobs = a.exportJobs
+	a.exportMutex.RUnlock()
+
+	data, err := json.MarshalIndent(a.config, "", "  ")
+	if err != nil {
+		return err
+	}
+
+	return os.WriteFile(a.configPath, data, 0644)
+}
+
+// startVideoServer starts a local HTTP server to serve video files
+func (a *App) startVideoServer() {
+	mux := http.NewServeMux()
+
+	mux.HandleFunc("/video", func(w http.ResponseWriter, r *http.Request) {
+		if a.currentFilePath == "" {
+			http.Error(w, "No video file loaded", http.StatusNotFound)
+			return
+		}
+
+		// Get the file extension to determine MIME type
+		ext := strings.ToLower(filepath.Ext(a.currentFilePath))
+		mimeType := getMimeType(ext)
+
+		// Open the file
+		file, err := os.Open(a.currentFilePath)
+		if err != nil {
+			http.Error(w, "Failed to open video file", http.StatusInternalServerError)
+			return
+		}
+		defer file.Close()
+
+		// Get file info for size
+		fileInfo, err := file.Stat()
+		if err != nil {
+			http.Error(w, "Failed to get file info", http.StatusInternalServerError)
+			return
+		}
+
+		// Set headers
+		w.Header().Set("Content-Type", mimeType)
+		w.Header().Set("Accept-Ranges", "bytes")
+		w.Header().Set("Access-Control-Allow-Origin", "*")
+
+		// Serve the file with range support for seeking
+		http.ServeContent(w, r, filepath.Base(a.currentFilePath), fileInfo.ModTime(), file)
+	})
+
+	mux.HandleFunc("/thumbnail/", func(w http.ResponseWriter, r *http.Request) {
+		// Extract video path from URL
+		videoPath := r.URL.Query().Get("path")
+		if videoPath == "" {
+			http.Error(w, "No path provided", http.StatusBadRequest)
+			return
+		}
+
+		// Check if file exists
+		if _, err := os.Stat(videoPath); os.IsNotExist(err) {
+			http.Error(w, "Video file not found", http.StatusNotFound)
+			return
+		}
+
+		// Serve the video file itself so the browser can generate thumbnail
+		file, err := os.Open(videoPath)
+		if err != nil {
+			http.Error(w, "Failed to open video file", http.StatusInternalServerError)
+			return
+		}
+		defer file.Close()
+
+		ext := strings.ToLower(filepath.Ext(videoPath))
+		mimeType := getMimeType(ext)
+
+		w.Header().Set("Content-Type", mimeType)
+		w.Header().Set("Access-Control-Allow-Origin", "*")
+		w.Header().Set("Cache-Control", "public, max-age=3600")
+
+		fileInfo, _ := file.Stat()
+		http.ServeContent(w, r, filepath.Base(videoPath), fileInfo.ModTime(), file)
+	})
+
+	a.server = &http.Server{
+		Addr:    "127.0.0.1:9876",
+		Handler: mux,
+	}
+
+	go func() {
+		if err := a.server.ListenAndServe(); err != nil && err != http.ErrServerClosed {
+			fmt.Printf("Video server error: %v\n", err)
+		}
+	}()
+}
+
+// Greet returns a greeting for the given name
+func (a *App) Greet(name string) string {
+	return fmt.Sprintf("Hello %s, It's show time!", name)
+}
+
+// VideoFileData contains the video file information
+type VideoFileData struct {
+	URL      string `json:"url"`
+	FileName string `json:"fileName"`
+}
+
+// OpenVideoFile opens a file dialog and returns the video URL
+func (a *App) OpenVideoFile() (*VideoFileData, error) {
+	filePath, err := runtime.OpenFileDialog(a.ctx, runtime.OpenDialogOptions{
+		Title: "Select a video file",
+		Filters: []runtime.FileFilter{
+			{
+				DisplayName: "Video Files",
+				Pattern:     "*.mp4;*.avi;*.mov;*.mkv;*.webm;*.flv;*.wmv;*.m4v",
+			},
+			{
+				DisplayName: "All Files",
+				Pattern:     "*.*",
+			},
+		},
+	})
+
+	if err != nil {
+		return nil, err
+	}
+
+	if filePath == "" {
+		return nil, nil
+	}
+
+	// Store the current file path
+	a.currentFilePath = filePath
+
+	return &VideoFileData{
+		URL:      "http://127.0.0.1:9876/video",
+		FileName: filepath.Base(filePath),
+	}, nil
+}
+
+// StartExport starts a new export job
+func (a *App) StartExport(sourcePath, outputPath, fileName string, startTime, endTime float64, targetSizeMB int) (string, error) {
+	jobID := fmt.Sprintf("%d", time.Now().UnixNano())
+
+	job := &ExportJob{
+		ID:         jobID,
+		FileName:   fileName,
+		Status:     "pending",
+		Progress:   0,
+		OutputPath: filepath.Join(outputPath, fileName+".mp4"),
+		StartTime:  startTime,
+		EndTime:    endTime,
+		TargetSize: targetSizeMB,
+		CreatedAt:  time.Now(),
+	}
+
+	a.exportMutex.Lock()
+	a.exportJobs[jobID] = job
+	a.exportMutex.Unlock()
+
+	// Save config to persist export job
+	a.saveConfig()
+
+	// Start export in background
+	go a.processExport(jobID, sourcePath)
+
+	return jobID, nil
+}
+
+// processExport handles the FFmpeg export process
+func (a *App) processExport(jobID, sourcePath string) {
+	a.exportMutex.Lock()
+	job := a.exportJobs[jobID]
+	a.exportMutex.Unlock()
+
+	if job == nil {
+		return
+	}
+
+	// Update status to processing
+	a.updateJobStatus(jobID, "processing", 0, "")
+
+	// Calculate duration and bitrate
+	duration := job.EndTime - job.StartTime
+	targetBitrate := a.calculateBitrate(job.TargetSize, duration)
+
+	// Build FFmpeg command
+	args := []string{
+		"-i", sourcePath,
+		"-ss", fmt.Sprintf("%.3f", job.StartTime),
+		"-t", fmt.Sprintf("%.3f", duration),
+		"-c:v", "libx264",
+		"-b:v", fmt.Sprintf("%dk", targetBitrate),
+		"-c:a", "aac",
+		"-b:a", "128k",
+		"-movflags", "+faststart",
+		"-y",
+		job.OutputPath,
+	}
+
+	cmd := exec.Command("ffmpeg", args...)
+
+	err := cmd.Run()
+
+	if err != nil {
+		a.updateJobStatus(jobID, "failed", 0, err.Error())
+		return
+	}
+
+	// Get the actual file size
+	fileInfo, err := os.Stat(job.OutputPath)
+	if err == nil {
+		a.exportMutex.Lock()
+		if job, exists := a.exportJobs[jobID]; exists {
+			job.ActualSize = fileInfo.Size()
+		}
+		a.exportMutex.Unlock()
+	}
+
+	// Mark as completed
+	a.updateJobStatus(jobID, "completed", 100, "")
+
+	// Emit event to frontend
+	runtime.EventsEmit(a.ctx, "export:complete", jobID)
+}
+
+// calculateBitrate calculates video bitrate to hit target file size
+func (a *App) calculateBitrate(targetSizeMB int, durationSeconds float64) int {
+	// Target size in bits
+	targetBits := float64(targetSizeMB) * 8 * 1024 * 1024
+
+	// Reserve space for audio (128kbps)
+	audioBits := 128 * 1024 * durationSeconds
+
+	// Calculate video bitrate
+	videoBits := targetBits - audioBits
+	videoBitrate := videoBits / durationSeconds / 1024 // Convert to kbps
+
+	return int(math.Max(100, videoBitrate)) // Minimum 100kbps
+}
+
+// updateJobStatus updates job status and emits event
+func (a *App) updateJobStatus(jobID, status string, progress float64, errorMsg string) {
+	a.exportMutex.Lock()
+	if job, exists := a.exportJobs[jobID]; exists {
+		job.Status = status
+		job.Progress = progress
+		job.ErrorMsg = errorMsg
+	}
+	a.exportMutex.Unlock()
+
+	// Save config to persist job status changes
+	a.saveConfig()
+
+	runtime.EventsEmit(a.ctx, "export:progress", jobID, status, progress)
+}
+
+// GetExportJobs returns all export jobs
+func (a *App) GetExportJobs() []*ExportJob {
+	a.exportMutex.RLock()
+	defer a.exportMutex.RUnlock()
+
+	jobs := make([]*ExportJob, 0, len(a.exportJobs))
+	for _, job := range a.exportJobs {
+		jobs = append(jobs, job)
+	}
+	return jobs
+}
+
+// CancelExport cancels an export job
+func (a *App) CancelExport(jobID string) error {
+	a.exportMutex.Lock()
+	defer a.exportMutex.Unlock()
+
+	if job, exists := a.exportJobs[jobID]; exists {
+		job.Status = "cancelled"
+		return nil
+	}
+	return fmt.Errorf("job not found")
+}
+
+// getMimeType returns the MIME type based on file extension
+func getMimeType(ext string) string {
+	mimeTypes := map[string]string{
+		".mp4":  "video/mp4",
+		".avi":  "video/x-msvideo",
+		".mov":  "video/quicktime",
+		".mkv":  "video/x-matroska",
+		".webm": "video/webm",
+		".flv":  "video/x-flv",
+		".wmv":  "video/x-ms-wmv",
+		".m4v":  "video/mp4",
+	}
+
+	if mime, ok := mimeTypes[ext]; ok {
+		return mime
+	}
+	return "video/mp4" // default
+}
+
+// SelectHomeFolder opens a directory picker and saves it as the home folder
+func (a *App) SelectHomeFolder() (string, error) {
+	folderPath, err := runtime.OpenDirectoryDialog(a.ctx, runtime.OpenDialogOptions{
+		Title: "Select Home Folder for Videos",
+	})
+
+	if err != nil {
+		return "", err
+	}
+
+	if folderPath == "" {
+		return "", nil
+	}
+
+	// Save to config
+	a.config.HomeFolder = folderPath
+	if err := a.saveConfig(); err != nil {
+		return "", fmt.Errorf("failed to save config: %w", err)
+	}
+
+	return folderPath, nil
+}
+
+// SelectExportFolder opens a directory picker for export destination (doesn't save to config)
+func (a *App) SelectExportFolder() (string, error) {
+	folderPath, err := runtime.OpenDirectoryDialog(a.ctx, runtime.OpenDialogOptions{
+		Title: "Select Export Destination",
+	})
+
+	if err != nil {
+		return "", err
+	}
+
+	return folderPath, nil
+}
+
+// GetHomeFolder returns the currently set home folder
+func (a *App) GetHomeFolder() string {
+	return a.config.HomeFolder
+}
+
+// OpenExportedVideo opens the exported video file with the default application
+func (a *App) OpenExportedVideo(filePath string) error {
+	var cmd *exec.Cmd
+
+	switch os := os.Getenv("GOOS"); os {
+	case "windows":
+		cmd = exec.Command("cmd", "/c", "start", "", filePath)
+	case "darwin":
+		cmd = exec.Command("open", filePath)
+	default: // linux
+		cmd = exec.Command("xdg-open", filePath)
+	}
+
+	return cmd.Start()
+}
+
+// ShowExportInFolder opens the file manager and highlights the file
+func (a *App) ShowExportInFolder(filePath string) error {
+	var cmd *exec.Cmd
+
+	switch os := os.Getenv("GOOS"); os {
+	case "windows":
+		cmd = exec.Command("explorer", "/select,", filePath)
+	case "darwin":
+		cmd = exec.Command("open", "-R", filePath)
+	default: // linux
+		// Most Linux file managers don't support selecting a file, so just open the directory
+		dir := filepath.Dir(filePath)
+		cmd = exec.Command("xdg-open", dir)
+	}
+
+	return cmd.Start()
+}
+
+// VideoFile represents a video file in the home folder
+type VideoFile struct {
+	Name         string    `json:"name"`
+	Path         string    `json:"path"`
+	Size         int64     `json:"size"`
+	ModifiedTime time.Time `json:"modifiedTime"`
+}
+
+// GetVideosFromHomeFolder returns all video files in the home folder
+func (a *App) GetVideosFromHomeFolder() ([]VideoFile, error) {
+	if a.config.HomeFolder == "" {
+		return []VideoFile{}, nil
+	}
+
+	// Check if folder exists
+	if _, err := os.Stat(a.config.HomeFolder); os.IsNotExist(err) {
+		return nil, fmt.Errorf("home folder does not exist")
+	}
+
+	var videos []VideoFile
+	videoExtensions := map[string]bool{
+		".mp4": true, ".avi": true, ".mov": true, ".mkv": true,
+		".webm": true, ".flv": true, ".wmv": true, ".m4v": true,
+	}
+
+	// Read directory
+	entries, err := os.ReadDir(a.config.HomeFolder)
+	if err != nil {
+		return nil, fmt.Errorf("failed to read directory: %w", err)
+	}
+
+	for _, entry := range entries {
+		if entry.IsDir() {
+			continue
+		}
+
+		ext := strings.ToLower(filepath.Ext(entry.Name()))
+		if !videoExtensions[ext] {
+			continue
+		}
+
+		fullPath := filepath.Join(a.config.HomeFolder, entry.Name())
+		info, err := entry.Info()
+		if err != nil {
+			continue
+		}
+
+		videos = append(videos, VideoFile{
+			Name:         entry.Name(),
+			Path:         fullPath,
+			Size:         info.Size(),
+			ModifiedTime: info.ModTime(),
+		})
+	}
+
+	return videos, nil
+}
+
+// LoadVideoFromPath loads a video file from a given path
+func (a *App) LoadVideoFromPath(filePath string) (*VideoFileData, error) {
+	// Check if file exists
+	if _, err := os.Stat(filePath); os.IsNotExist(err) {
+		return nil, fmt.Errorf("file does not exist")
+	}
+
+	// Store the current file path
+	a.currentFilePath = filePath
+
+	return &VideoFileData{
+		URL:      "http://127.0.0.1:9876/video",
+		FileName: filepath.Base(filePath),
+	}, nil
+}
