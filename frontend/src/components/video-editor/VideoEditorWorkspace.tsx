@@ -34,7 +34,7 @@ export function VideoEditorWorkspace({
 
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [currentVideo, videoEditor.handlePlayPause]);
+  }, [currentVideo, videoEditor.handlePlayPause, videoEditor]);
 
   // Reset trim points when video changes (track by path, not object reference)
   useEffect(() => {
@@ -43,7 +43,7 @@ export function VideoEditorWorkspace({
       prevVideoPathRef.current = currentPath;
       videoEditor.resetTrimPoints();
     }
-  }, [currentVideo?.path, videoEditor.resetTrimPoints]);
+  }, [currentVideo?.path, videoEditor.resetTrimPoints, videoEditor]);
 
   const handleExportComplete = async () => {
     // Trigger export jobs refresh (could emit event or use context)
@@ -70,30 +70,13 @@ export function VideoEditorWorkspace({
       <div className="flex-1 flex flex-col">
         <VideoPlayer
           video={currentVideo}
-          isPlaying={videoEditor.isPlaying}
-          onPlayPause={videoEditor.handlePlayPause}
-          onStop={videoEditor.handleStop}
-          onSetStart={videoEditor.handleSetStartTime}
-          onSetEnd={videoEditor.handleSetEndTime}
           onExport={() => setShowExportDialog(true)}
-          onVideoLoaded={videoEditor.handleVideoLoaded}
-          onTimeUpdate={videoEditor.handleTimeUpdate}
           canExport={
             !!currentVideo && videoEditor.startTime < videoEditor.endTime
           }
         />
 
-        <Timeline
-          duration={videoEditor.duration}
-          currentTime={videoEditor.currentTime}
-          startTime={videoEditor.startTime}
-          endTime={videoEditor.endTime}
-          fileName={currentVideo.fileName}
-          onTimelineClick={videoEditor.handleTimelineClick}
-          onStartDrag={videoEditor.handleStartDrag}
-          onEndDrag={videoEditor.handleEndDrag}
-          onPlayheadDrag={videoEditor.handlePlayheadDrag}
-        />
+        <Timeline fileName={currentVideo.fileName} />
       </div>
 
       <ExportDialog

@@ -1,29 +1,14 @@
 import { formatTime } from "@/lib/formatters";
+import { useVideoEditor } from "../../hooks/useVideoEditor";
 
 interface TimelineProps {
-  duration: number;
-  currentTime: number;
-  startTime: number;
-  endTime: number;
   fileName: string;
-  onTimelineClick: (e: React.MouseEvent<HTMLDivElement>) => void;
-  onStartDrag: (e: React.MouseEvent<HTMLDivElement>) => void;
-  onEndDrag: (e: React.MouseEvent<HTMLDivElement>) => void;
-  onPlayheadDrag: (e: React.MouseEvent<HTMLDivElement>) => void;
 }
 
-export function Timeline({
-  duration,
-  currentTime,
-  startTime,
-  endTime,
-  fileName,
-  onTimelineClick,
-  onStartDrag,
-  onEndDrag,
-  onPlayheadDrag,
-}: TimelineProps) {
-  if (duration === 0) {
+export function Timeline({ fileName }: TimelineProps) {
+  const videoEditor = useVideoEditor();
+
+  if (videoEditor.duration === 0) {
     return null;
   }
 
@@ -37,52 +22,52 @@ export function Timeline({
           {/* Timeline track */}
           <div
             className="timeline-track absolute inset-0 flex items-center px-2 cursor-pointer"
-            onClick={onTimelineClick}
+            onClick={videoEditor.handleTimelineClick}
           >
             <div className="relative w-full h-3 bg-slate-700 rounded">
               {/* Selected region */}
               <div
                 className="absolute h-full bg-blue-500/50 rounded"
                 style={{
-                  left: `${(startTime / duration) * 100}%`,
-                  width: `${((endTime - startTime) / duration) * 100}%`,
+                  left: `${(videoEditor.startTime / videoEditor.duration) * 100}%`,
+                  width: `${((videoEditor.endTime - videoEditor.startTime) / videoEditor.duration) * 100}%`,
                 }}
               />
               {/* Current time indicator */}
               <div
                 className="absolute bg-white rounded cursor-ew-resize hover:bg-gray-200 transition-colors z-20"
                 style={{
-                  left: `${(currentTime / duration) * 100}%`,
+                  left: `${(videoEditor.currentTime / videoEditor.duration) * 100}%`,
                   width: "3px",
                   height: "40px",
                   top: "-16px",
                   transform: "translateX(-50%)",
                 }}
-                onMouseDown={onPlayheadDrag}
+                onMouseDown={videoEditor.handlePlayheadDrag}
               />
               {/* Start marker */}
               <div
                 className="absolute bg-green-500 rounded cursor-ew-resize hover:bg-green-400 transition-colors z-10"
                 style={{
-                  left: `${(startTime / duration) * 100}%`,
+                  left: `${(videoEditor.startTime / videoEditor.duration) * 100}%`,
                   width: "8px",
                   height: "48px",
                   top: "-20px",
                   transform: "translateX(-50%)",
                 }}
-                onMouseDown={onStartDrag}
+                onMouseDown={videoEditor.handleStartDrag}
               />
               {/* End marker */}
               <div
                 className="absolute bg-orange-500 rounded cursor-ew-resize hover:bg-orange-400 transition-colors z-10"
                 style={{
-                  left: `${(endTime / duration) * 100}%`,
+                  left: `${(videoEditor.endTime / videoEditor.duration) * 100}%`,
                   width: "8px",
                   height: "48px",
                   top: "-20px",
                   transform: "translateX(-50%)",
                 }}
-                onMouseDown={onEndDrag}
+                onMouseDown={videoEditor.handleEndDrag}
               />
             </div>
           </div>
@@ -92,13 +77,13 @@ export function Timeline({
         <div className="flex items-center justify-between text-sm">
           <div className="flex items-center gap-4">
             <span className="text-slate-400">
-              Current: {formatTime(currentTime)}
+              Current: {formatTime(videoEditor.currentTime)}
             </span>
             <span className="text-slate-400">
-              Duration: {formatTime(duration)}
+              Duration: {formatTime(videoEditor.duration)}
             </span>
             <span className="text-blue-400 font-medium">
-              Clip: {formatTime(endTime - startTime)}
+              Clip: {formatTime(videoEditor.endTime - videoEditor.startTime)}
             </span>
           </div>
         </div>

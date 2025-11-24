@@ -92,6 +92,33 @@
 
 ---
 
+### ~~3. Remove Duplicate State (currentVideoPath)~~ ✅
+**Status**: COMPLETED
+
+**What was done**:
+- Created `Video` type (formerly `VideoWithPath`) in `frontend/src/types/video.ts`
+- Combined video data and path into single state object
+- Removed `currentVideoPath` state variable from App.tsx
+- Updated VideoLibraryDrawer to return combined `Video` object
+- Updated VideoEditorWorkspace to access path via `currentVideo?.path`
+- Eliminated duplicate state and potential for desync
+
+**Files created**:
+- `frontend/src/types/video.ts`
+
+**Files changed**:
+- `frontend/src/App.tsx`
+- `frontend/src/components/video-editor/VideoLibraryDrawer.tsx`
+- `frontend/src/components/video-editor/VideoEditorWorkspace.tsx`
+
+**Impact**: 
+- 1 state variable eliminated
+- 1 prop removed from VideoEditorWorkspace
+- Better type safety with Video interface
+- Zero risk of state desync
+
+---
+
 ## 🔴 High Priority Issues
 
 ### 1. Replace Polling with Wails Event Listeners
@@ -107,24 +134,6 @@
 - Update export jobs state incrementally on events instead of fetching entire list
 
 **Estimated Complexity**: Medium
-
----
-
-### 3. Remove Duplicate State (currentVideoPath)
-**Location**: `frontend/src/App.tsx:14` and `frontend/src/components/video-editor/VideoEditorWorkspace.tsx`
-
-**Problem**: Both `currentVideo` and `currentVideoPath` track the same video. `currentVideoPath` is redundant.
-
-**Impact**: 
-- Extra state management
-- Potential for state desync bugs
-
-**Solution**: 
-- Remove `currentVideoPath` state variable
-- Store path in `currentVideo` object or derive from it when needed
-- Update components to only use `currentVideo`
-
-**Estimated Complexity**: Easy
 
 ---
 
@@ -244,9 +253,9 @@
 
 ## 📊 Summary
 
-**Total Issues**: 10 → **6 remaining**
-- ✅ Completed: 4 major refactorings
-- 🔴 High Priority: 4
+**Total Issues**: 10 → **5 remaining**
+- ✅ Completed: 5 major refactorings
+- 🔴 High Priority: 3
 - 🟡 Medium Priority: 1
 - 🟢 Low Priority: 3
 
@@ -255,11 +264,11 @@
 - ✅ Export dialog self-contained
 - ✅ Icon components centralized
 - ✅ Utility functions centralized (52 lines of duplication removed)
+- ✅ Duplicate state removed (Video type created)
 - ✅ Zero business logic in App.tsx
 
 **Quick Wins Remaining** (Easy + High Impact):
-1. #3 - Remove duplicate state
-2. #4 - Cache video list
+1. #4 - Cache video list
 
 **Biggest Impact Remaining**:
 1. #1 - Replace polling with events (eliminates 30 backend calls/minute)

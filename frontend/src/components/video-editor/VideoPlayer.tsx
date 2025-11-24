@@ -1,31 +1,16 @@
 import { Play, Pause, Square, Scissors, Download } from "lucide-react";
 import { main } from "../../../wailsjs/go/models";
+import { useVideoEditor } from "../../hooks/useVideoEditor";
 
 interface VideoPlayerProps {
   video: main.VideoFileData;
-  isPlaying: boolean;
-  onPlayPause: () => void;
-  onStop: () => void;
-  onSetStart: () => void;
-  onSetEnd: () => void;
   onExport: () => void;
-  onVideoLoaded: (e: React.SyntheticEvent<HTMLVideoElement>) => void;
-  onTimeUpdate: (e: React.SyntheticEvent<HTMLVideoElement>) => void;
   canExport: boolean;
 }
 
-export function VideoPlayer({
-  video,
-  isPlaying,
-  onPlayPause,
-  onStop,
-  onSetStart,
-  onSetEnd,
-  onExport,
-  onVideoLoaded,
-  onTimeUpdate,
-  canExport,
-}: VideoPlayerProps) {
+export function VideoPlayer({ video, onExport, canExport }: VideoPlayerProps) {
+  const videoEditor = useVideoEditor();
+
   return (
     <div
       className="flex-1 flex flex-col bg-black opacity-100"
@@ -38,8 +23,8 @@ export function VideoPlayer({
           src={video.url}
           className="max-w-full max-h-full opacity-100"
           style={{ opacity: 1 }}
-          onLoadedMetadata={onVideoLoaded}
-          onTimeUpdate={onTimeUpdate}
+          onLoadedMetadata={videoEditor.handleVideoLoaded}
+          onTimeUpdate={videoEditor.handleTimeUpdate}
         >
           Your browser does not support the video tag.
         </video>
@@ -49,10 +34,10 @@ export function VideoPlayer({
       <div className="flex items-center justify-center gap-2 p-3 bg-slate-900/50">
         <button
           type="button"
-          onClick={onPlayPause}
+          onClick={videoEditor.handlePlayPause}
           className="flex items-center justify-center w-10 h-10 rounded-full bg-slate-700 hover:bg-slate-600 transition-colors"
         >
-          {isPlaying ? (
+          {videoEditor.isPlaying ? (
             <Pause className="h-5 w-5 text-white" />
           ) : (
             <Play className="h-5 w-5 text-white ml-0.5" />
@@ -60,7 +45,7 @@ export function VideoPlayer({
         </button>
         <button
           type="button"
-          onClick={onStop}
+          onClick={videoEditor.handleStop}
           className="flex items-center justify-center w-10 h-10 rounded-full bg-slate-700 hover:bg-slate-600 transition-colors"
         >
           <Square className="h-4 w-4 text-white" />
@@ -68,7 +53,7 @@ export function VideoPlayer({
         <div className="mx-2 h-6 w-px bg-slate-600" />
         <button
           type="button"
-          onClick={onSetStart}
+          onClick={videoEditor.handleSetStartTime}
           className="flex items-center justify-center gap-2 px-4 h-10 rounded-full bg-green-600 hover:bg-green-500 transition-colors"
         >
           <Scissors className="h-4 w-4 text-white" />
@@ -76,7 +61,7 @@ export function VideoPlayer({
         </button>
         <button
           type="button"
-          onClick={onSetEnd}
+          onClick={videoEditor.handleSetEndTime}
           className="flex items-center justify-center gap-2 px-4 h-10 rounded-full bg-orange-600 hover:bg-orange-500 transition-colors"
         >
           <Scissors className="h-4 w-4 text-white" />
