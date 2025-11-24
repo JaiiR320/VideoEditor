@@ -121,19 +121,29 @@
 
 ## 🔴 High Priority Issues
 
-### 1. Replace Polling with Wails Event Listeners
-**Location**: `frontend/src/components/video-editor/ExportJobsDrawer.tsx:25-32`
+### ~~1. Replace Polling with Wails Event Listeners~~ ✅
+**Status**: COMPLETED
 
-**Problem**: Currently polling backend every 2 seconds for export job updates, even though the Go backend already emits events (`export:progress`, `export:complete`) that are never used.
+**What was done**:
+- Removed `setInterval` polling (was calling backend every 2 seconds)
+- Imported `EventsOn` and `EventsOff` from Wails runtime
+- Added event listener for `export:progress` - updates specific job status/progress incrementally
+- Added event listener for `export:complete` - reloads jobs to get final state with actual file size
+- Proper event cleanup on component unmount
+- Fixed TypeScript type issues with ExportJob
+- Added new job detection - frontend automatically fetches job list when new export starts
+- Backend emits event immediately when job is created (before FFmpeg starts)
 
-**Impact**: Wasteful backend calls (1 call every 2 seconds), unnecessary re-renders
+**Files changed**:
+- `frontend/src/components/video-editor/ExportJobsDrawer.tsx`
+- `app.go` (added immediate event emission on job creation)
 
-**Solution**: 
-- Import `EventsOn` from Wails runtime
-- Replace `setInterval` polling with event listeners
-- Update export jobs state incrementally on events instead of fetching entire list
-
-**Estimated Complexity**: Medium
+**Impact**:
+- Eliminated 30 backend calls per minute (was 1 every 2 seconds)
+- Real-time export updates (instant instead of up to 2-second delay)
+- Jobs appear immediately in UI when export starts (not just when complete)
+- Reduced unnecessary re-renders
+- Cleaner, event-driven architecture
 
 ---
 
@@ -269,9 +279,9 @@
 
 ## 📊 Summary
 
-**Total Issues**: 10 → **3 remaining**
-- ✅ Completed: 7 major refactorings
-- 🔴 High Priority: 2
+**Total Issues**: 10 → **2 remaining**
+- ✅ Completed: 8 major refactorings
+- 🔴 High Priority: 1
 - 🟡 Medium Priority: 1
 - 🟢 Low Priority: 0
 
@@ -293,13 +303,21 @@
 - ✅ Lazy image loading (browser-native)
 - ✅ Videos sorted by newest first
 - ✅ Cache logging for verification
+- ✅ Export compression with 10% overhead buffer (files stay under target)
+
+**Additional Improvements Completed**:
+- ✅ Fixed timeline not appearing (shared video editor state)
+- ✅ Unified persistent storage (all config in ~/.config/VideoEditor/config.json)
+- ✅ Export presets updated (10MB, 25MB, Custom)
+- ✅ Export preferences persist across app restarts
+- ✅ Removed localStorage usage (moved to backend)
+- ✅ Created clean VideoEditor type for prop typing
 
 **Quick Wins Remaining**: None!
 
 **Biggest Impact Remaining**:
-1. #1 - Replace polling with events (eliminates 30 backend calls/minute)
-2. #5 - Optimize export jobs fetching (after #1)
-3. #6 - Context API (further reduce coupling)
+1. #5 - Optimize export jobs fetching (can now be done with events in place)
+2. #6 - Context API (further reduce coupling)
 
 ---
 

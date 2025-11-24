@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { Drawer, DrawerContent } from "@/components/ui/drawer";
 import { ExportJobsPanel } from "./ExportJobsPanel";
 import { GetExportJobs } from "../../../wailsjs/go/main/App";
+import { EventsOn, EventsOff } from "../../../wailsjs/runtime/runtime";
 import { main } from "../../../wailsjs/go/models";
 
 interface ExportJobsDrawerProps {
@@ -25,15 +26,52 @@ export function ExportJobsDrawer({
       }
     };
 
-    // Load immediately
+    // Load jobs once on mount
     loadExportJobs();
 
-    // Poll for export job updates every 2 seconds
-    const interval = setInterval(() => {
-      loadExportJobs();
-    }, 2000);
+    // Listen for export progress events
+    const handleProgress = (
+      jobID: string,
+      status: string,
+      progress: number,
+    ) => {
+      setExportJobs((prevJobs) => {
+        // Check if job exists in our list
+        const jobExists = prevJobs.some((job) => job.id === jobID);
 
-    return () => clearInterval(interval);
+        if (!jobExists) {
+          // New job - reload all jobs to get it
+          loadExportJobs();
+          return prevJobs;
+        }
+
+        // Update existing job
+        return prevJobs.map((job) => {
+          if (job.id === jobID) {
+            // Create new instance preserving the ExportJob type
+            const updated = new main.ExportJob();
+            Object.assign(updated, job, { status, progress });
+            return updated;
+          }
+          return job;
+        });
+      });
+    };
+
+    // Listen for export complete events
+    const handleComplete = async () => {
+      // Reload all jobs to get final state with actual file size
+      await loadExportJobs();
+    };
+
+    EventsOn("export:progress", handleProgress);
+    EventsOn("export:complete", handleComplete);
+
+    // Cleanup event listeners on unmount
+    return () => {
+      EventsOff("export:progress");
+      EventsOff("export:complete");
+    };
   }, []);
 
   return (

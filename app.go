@@ -321,6 +321,9 @@ func (a *App) StartExport(sourcePath, outputPath, fileName string, startTime, en
 	// Save config to persist export job
 	a.saveConfig()
 
+	// Emit event so frontend knows about the new job immediately
+	runtime.EventsEmit(a.ctx, "export:progress", jobID, "pending", 0.0)
+
 	// Start export in background
 	go a.processExport(jobID, sourcePath)
 
