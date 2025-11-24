@@ -18,6 +18,8 @@ export function OpenExportedVideo(arg1:string):Promise<void>;
 
 export function OpenVideoFile():Promise<main.VideoFileData>;
 
+export function RefreshVideoList():Promise<Array<main.VideoFile>>;
+
 export function SelectExportFolder():Promise<string>;
 
 export function SelectHomeFolder():Promise<string>;

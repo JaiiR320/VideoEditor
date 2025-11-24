@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useMemo } from "react";
 import { Drawer, DrawerContent } from "@/components/ui/drawer";
 import { VideoList } from "./VideoList";
 import {
@@ -6,6 +6,7 @@ import {
   GetHomeFolder,
   GetVideosFromHomeFolder,
   LoadVideoFromPath,
+  RefreshVideoList,
 } from "../../../wailsjs/go/main/App";
 import { main } from "../../../wailsjs/go/models";
 import type { Video } from "../../types/video";
@@ -24,70 +25,92 @@ export function VideoLibraryDrawer({
   const [homeFolder, setHomeFolder] = useState<string>("");
   const [videos, setVideos] = useState<main.VideoFile[]>([]);
   const [loading, setLoading] = useState(false);
+  const [refreshing, setRefreshing] = useState(false);
 
   const loadHomeFolder = useCallback(async () => {
     try {
       const folder = await GetHomeFolder();
       setHomeFolder(folder);
-      if (folder) {
-        loadVideos();
-      }
+      // Don't auto-load videos - let user click refresh or select folder
     } catch (error) {
       console.error("Failed to load home folder:", error);
     }
   }, []);
 
-  const loadVideos = async () => {
-    try {
-      const videoList = await GetVideosFromHomeFolder();
-      setVideos(videoList || []);
-    } catch (error) {
-      console.error("Failed to load videos:", error);
-    }
-  };
-
-  const handleSelectFolder = async () => {
+  const handleSelectFolder = useCallback(async () => {
     try {
       setLoading(true);
       const folder = await SelectHomeFolder();
       if (folder) {
         setHomeFolder(folder);
-        loadVideos();
+        // Load videos from disk (will populate cache)
+        const videoList = await GetVideosFromHomeFolder();
+        setVideos(videoList || []);
       }
     } catch (error) {
       console.error("Failed to select folder:", error);
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
 
-  const handleLoadVideo = async (path: string) => {
+  const handleRefresh = useCallback(async () => {
     try {
-      const videoData = await LoadVideoFromPath(path);
-      // Combine the video data with the path
-      const video: Video = {
-        ...videoData,
-        path,
-      };
-      onVideoSelect(video);
+      setRefreshing(true);
+      const videoList = await RefreshVideoList();
+      setVideos(videoList || []);
     } catch (error) {
-      console.error("Failed to load video:", error);
+      console.error("Failed to refresh videos:", error);
+    } finally {
+      setRefreshing(false);
     }
-  };
+  }, []);
+
+  const handleLoadVideo = useCallback(
+    async (path: string) => {
+      try {
+        const videoData = await LoadVideoFromPath(path);
+        // Combine the video data with the path
+        const video: Video = {
+          ...videoData,
+          path,
+        };
+        onVideoSelect(video);
+      } catch (error) {
+        console.error("Failed to load video:", error);
+      }
+    },
+    [onVideoSelect],
+  );
 
   useEffect(() => {
     loadHomeFolder();
   }, [loadHomeFolder]);
 
+  // Auto-load videos when drawer opens (if home folder is set)
+  useEffect(() => {
+    if (open && homeFolder && videos.length === 0) {
+      // Load videos from cache or disk
+      GetVideosFromHomeFolder()
+        .then((videoList) => setVideos(videoList || []))
+        .catch((error) => console.error("Failed to load videos:", error));
+    }
+  }, [open, homeFolder, videos.length]);
+
+  // Memoize videos to prevent unnecessary re-renders
+  const memoizedVideos = useMemo(() => videos, [videos]);
+
   return (
     <Drawer direction="left" open={open} onOpenChange={onOpenChange}>
       <DrawerContent className="h-full w-[400px] bg-slate-800 border-r border-slate-700">
         <VideoList
-          videos={videos}
+          videos={memoizedVideos}
           onVideoSelect={handleLoadVideo}
           homeFolder={homeFolder}
           onSelectFolder={handleSelectFolder}
+          onRefresh={handleRefresh}
           loading={loading}
+          refreshing={refreshing}
         />
       </DrawerContent>
     </Drawer>

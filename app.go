@@ -2,6 +2,8 @@ package main
 
 import (
 	"context"
+	"crypto/md5"
+	"encoding/hex"
 	"encoding/json"
 	"fmt"
 	"math"
@@ -9,6 +11,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"sort"
 	"strings"
 	"sync"
 	"time"
@@ -46,6 +49,8 @@ type App struct {
 	configPath      string
 	exportJobs      map[string]*ExportJob
 	exportMutex     sync.RWMutex
+	videoCache      []VideoFile
+	cacheMutex      sync.RWMutex
 }
 
 // NewApp creates a new App application struct
@@ -170,23 +175,18 @@ func (a *App) startVideoServer() {
 			return
 		}
 
-		// Serve the video file itself so the browser can generate thumbnail
-		file, err := os.Open(videoPath)
+		// Generate thumbnail using FFmpeg
+		thumbnailData, err := a.generateThumbnail(videoPath)
 		if err != nil {
-			http.Error(w, "Failed to open video file", http.StatusInternalServerError)
+			fmt.Printf("Failed to generate thumbnail for %s: %v\n", videoPath, err)
+			http.Error(w, "Failed to generate thumbnail", http.StatusInternalServerError)
 			return
 		}
-		defer file.Close()
 
-		ext := strings.ToLower(filepath.Ext(videoPath))
-		mimeType := getMimeType(ext)
-
-		w.Header().Set("Content-Type", mimeType)
+		w.Header().Set("Content-Type", "image/jpeg")
 		w.Header().Set("Access-Control-Allow-Origin", "*")
 		w.Header().Set("Cache-Control", "public, max-age=3600")
-
-		fileInfo, _ := file.Stat()
-		http.ServeContent(w, r, filepath.Base(videoPath), fileInfo.ModTime(), file)
+		w.Write(thumbnailData)
 	})
 
 	a.server = &http.Server{
@@ -199,6 +199,52 @@ func (a *App) startVideoServer() {
 			fmt.Printf("Video server error: %v\n", err)
 		}
 	}()
+}
+
+// generateThumbnail creates a thumbnail for a video file using FFmpeg
+func (a *App) generateThumbnail(videoPath string) ([]byte, error) {
+	// Create thumbnail cache directory
+	cacheDir, err := os.UserCacheDir()
+	if err != nil {
+		return nil, fmt.Errorf("failed to get cache dir: %w", err)
+	}
+	thumbnailDir := filepath.Join(cacheDir, "VideoEditor", "thumbnails")
+	os.MkdirAll(thumbnailDir, 0755)
+
+	// Generate cache filename based on video path hash
+	hash := md5.Sum([]byte(videoPath))
+	thumbnailPath := filepath.Join(thumbnailDir, hex.EncodeToString(hash[:])+".jpg")
+
+	// Check if thumbnail already exists
+	if data, err := os.ReadFile(thumbnailPath); err == nil {
+		fmt.Printf("✓ Serving cached thumbnail for: %s\n", filepath.Base(videoPath))
+		return data, nil
+	}
+
+	// Generate thumbnail using FFmpeg
+	fmt.Printf("⟳ Generating thumbnail for: %s\n", filepath.Base(videoPath))
+	// Extract frame at 1 second, scale to 320x180
+	cmd := exec.Command("ffmpeg",
+		"-i", videoPath,
+		"-ss", "00:00:01.000",
+		"-vframes", "1",
+		"-vf", "scale=320:180:force_original_aspect_ratio=decrease,pad=320:180:(ow-iw)/2:(oh-ih)/2",
+		"-f", "image2",
+		"-y",
+		thumbnailPath,
+	)
+
+	if err := cmd.Run(); err != nil {
+		return nil, fmt.Errorf("ffmpeg failed: %w", err)
+	}
+
+	// Read the generated thumbnail
+	data, err := os.ReadFile(thumbnailPath)
+	if err != nil {
+		return nil, fmt.Errorf("failed to read thumbnail: %w", err)
+	}
+
+	return data, nil
 }
 
 // Greet returns a greeting for the given name
@@ -425,6 +471,11 @@ func (a *App) SelectHomeFolder() (string, error) {
 		return "", fmt.Errorf("failed to save config: %w", err)
 	}
 
+	// Clear video cache when folder changes
+	a.cacheMutex.Lock()
+	a.videoCache = nil
+	a.cacheMutex.Unlock()
+
 	return folderPath, nil
 }
 
@@ -488,8 +539,31 @@ type VideoFile struct {
 	ModifiedTime time.Time `json:"modifiedTime"`
 }
 
-// GetVideosFromHomeFolder returns all video files in the home folder
+// GetVideosFromHomeFolder returns all video files in the home folder (uses cache)
 func (a *App) GetVideosFromHomeFolder() ([]VideoFile, error) {
+	// Check if we have cached videos
+	a.cacheMutex.RLock()
+	if len(a.videoCache) > 0 {
+		cachedVideos := a.videoCache
+		a.cacheMutex.RUnlock()
+		fmt.Printf("✓ Returning %d videos from cache\n", len(cachedVideos))
+		return cachedVideos, nil
+	}
+	a.cacheMutex.RUnlock()
+
+	// No cache, load videos
+	fmt.Println("⟳ Loading videos from disk (cache empty)...")
+	return a.loadVideosFromDisk()
+}
+
+// RefreshVideoList forces a reload of the video list from disk
+func (a *App) RefreshVideoList() ([]VideoFile, error) {
+	fmt.Println("⟳ Refreshing video list from disk...")
+	return a.loadVideosFromDisk()
+}
+
+// loadVideosFromDisk loads videos from disk and updates the cache
+func (a *App) loadVideosFromDisk() ([]VideoFile, error) {
 	if a.config.HomeFolder == "" {
 		return []VideoFile{}, nil
 	}
@@ -535,6 +609,17 @@ func (a *App) GetVideosFromHomeFolder() ([]VideoFile, error) {
 		})
 	}
 
+	// Sort videos by modification time (newest first)
+	sort.Slice(videos, func(i, j int) bool {
+		return videos[i].ModifiedTime.After(videos[j].ModifiedTime)
+	})
+
+	// Update cache
+	a.cacheMutex.Lock()
+	a.videoCache = videos
+	a.cacheMutex.Unlock()
+
+	fmt.Printf("✓ Loaded %d videos from disk and cached them\n", len(videos))
 	return videos, nil
 }
 
