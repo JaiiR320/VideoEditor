@@ -1,3 +1,5 @@
+import { formatTime } from "@/lib/formatters";
+
 interface TimelineProps {
   duration: number;
   currentTime: number;
@@ -21,13 +23,6 @@ export function Timeline({
   onEndDrag,
   onPlayheadDrag,
 }: TimelineProps) {
-  const formatTime = (seconds: number): string => {
-    const mins = Math.floor(seconds / 60);
-    const secs = Math.floor(seconds % 60);
-    const ms = Math.floor((seconds % 1) * 100);
-    return `${mins}:${secs.toString().padStart(2, "0")}.${ms.toString().padStart(2, "0")}`;
-  };
-
   if (duration === 0) {
     return null;
   }
@@ -96,8 +91,12 @@ export function Timeline({
         {/* Time display */}
         <div className="flex items-center justify-between text-sm">
           <div className="flex items-center gap-4">
-            <span className="text-slate-400">Current: {formatTime(currentTime)}</span>
-            <span className="text-slate-400">Duration: {formatTime(duration)}</span>
+            <span className="text-slate-400">
+              Current: {formatTime(currentTime)}
+            </span>
+            <span className="text-slate-400">
+              Duration: {formatTime(duration)}
+            </span>
             <span className="text-blue-400 font-medium">
               Clip: {formatTime(endTime - startTime)}
             </span>

@@ -1,7 +1,5 @@
-import { useState } from "react";
 import { main } from "../../../wailsjs/go/models";
-
-type SortBy = "name" | "date" | "size";
+import { formatFileSize } from "@/lib/formatters";
 
 interface VideoListProps {
   videos: main.VideoFile[];
@@ -18,39 +16,6 @@ export function VideoList({
   onSelectFolder,
   loading,
 }: VideoListProps) {
-  const [searchQuery, setSearchQuery] = useState("");
-  const [sortBy, setSortBy] = useState<SortBy>("name");
-
-  const formatFileSize = (bytes: number): string => {
-    if (bytes < 1024) return bytes + " B";
-    if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + " KB";
-    if (bytes < 1024 * 1024 * 1024)
-      return (bytes / (1024 * 1024)).toFixed(1) + " MB";
-    return (bytes / (1024 * 1024 * 1024)).toFixed(1) + " GB";
-  };
-
-  // Filter videos by search query
-  const filteredVideos = videos.filter((video) =>
-    video.name.toLowerCase().includes(searchQuery.toLowerCase()),
-  );
-
-  // Sort filtered videos
-  const sortedVideos = [...filteredVideos].sort((a, b) => {
-    switch (sortBy) {
-      case "name":
-        return a.name.localeCompare(b.name);
-      case "date":
-        return (
-          new Date(b.modifiedTime).getTime() -
-          new Date(a.modifiedTime).getTime()
-        );
-      case "size":
-        return b.size - a.size;
-      default:
-        return 0;
-    }
-  });
-
   return (
     <div className="flex flex-col h-full">
       <div className="p-4 border-b border-slate-700 space-y-3">

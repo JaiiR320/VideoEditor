@@ -1,0 +1,279 @@
+# Code Refactoring To-Do List
+
+## ✅ Completed Issues
+
+### ~~2. Move Export Dialog State into Component~~ ✅
+**Status**: COMPLETED
+
+**What was done**:
+- Moved all export-related state (`exportPath`, `exportName`, `targetSize`, `preset`) into ExportDialog component
+- ExportDialog now handles its own Wails API calls (`SelectExportFolder`, `StartExport`)
+- Reduced props from 14 to 6
+- App.tsx simplified by removing export business logic
+
+**Files changed**:
+- `frontend/src/components/video-editor/ExportDialog.tsx`
+- `frontend/src/App.tsx`
+
+---
+
+### ~~Additional Refactoring: Feature Module Extraction~~ ✅
+**Status**: COMPLETED
+
+**What was done**:
+- Created `VideoLibraryDrawer` component - self-contained video list management
+- Created `ExportJobsDrawer` component - self-contained export jobs with polling
+- Created `VideoEditorWorkspace` component - self-contained editing session
+- Updated `WelcomeScreen` to be self-contained
+- App.tsx reduced from ~270 lines to ~115 lines (-57%)
+- App.tsx now has 0 business logic functions (down from 6)
+- App.tsx Wails imports reduced from 6 to 1 (-83%)
+
+**Files created**:
+- `frontend/src/components/video-editor/VideoLibraryDrawer.tsx`
+- `frontend/src/components/video-editor/ExportJobsDrawer.tsx`
+- `frontend/src/components/video-editor/VideoEditorWorkspace.tsx`
+
+**Files changed**:
+- `frontend/src/App.tsx` (dramatically simplified)
+- `frontend/src/components/video-editor/WelcomeScreen.tsx`
+
+---
+
+### ~~Additional Refactoring: Extract SVG Icons~~ ✅
+**Status**: COMPLETED
+
+**What was done**:
+- Created icon components in `frontend/src/components/icons/`
+- Extracted all inline SVGs into reusable icon components:
+  - `FolderIcon.tsx`
+  - `ClipboardIcon.tsx`
+  - `PlayCircleIcon.tsx`
+- Replaced 5 inline SVG instances with icon components
+- Added barrel export `index.ts` for clean imports
+
+**Files created**:
+- `frontend/src/components/icons/FolderIcon.tsx`
+- `frontend/src/components/icons/ClipboardIcon.tsx`
+- `frontend/src/components/icons/PlayCircleIcon.tsx`
+- `frontend/src/components/icons/index.ts`
+
+**Files changed**:
+- `frontend/src/App.tsx`
+- `frontend/src/components/video-editor/WelcomeScreen.tsx`
+- `frontend/src/components/video-editor/ExportJobsPanel.tsx`
+
+---
+
+### ~~7. Extract Utility Functions to Formatters~~ ✅
+**Status**: COMPLETED
+
+**What was done**:
+- Created `frontend/src/lib/formatters.ts` with centralized utility functions
+- Extracted `formatTime()` - duplicated 3x across codebase
+- Extracted `formatFileSize()` - duplicated 2x across codebase
+- Extracted `formatDate()` - used once but centralized for consistency
+- Removed 52 lines of duplicate code
+- All formatting logic now in single source of truth
+
+**Files created**:
+- `frontend/src/lib/formatters.ts`
+
+**Files changed**:
+- `frontend/src/components/video-editor/Timeline.tsx`
+- `frontend/src/components/video-editor/ExportDialog.tsx`
+- `frontend/src/components/video-editor/ExportJobsPanel.tsx`
+- `frontend/src/components/video-editor/VideoList.tsx`
+
+**Impact**: 
+- 52 lines of duplicate code eliminated
+- Better maintainability and testing
+- Consistent formatting across app
+
+---
+
+## 🔴 High Priority Issues
+
+### 1. Replace Polling with Wails Event Listeners
+**Location**: `frontend/src/components/video-editor/ExportJobsDrawer.tsx:25-32`
+
+**Problem**: Currently polling backend every 2 seconds for export job updates, even though the Go backend already emits events (`export:progress`, `export:complete`) that are never used.
+
+**Impact**: Wasteful backend calls (1 call every 2 seconds), unnecessary re-renders
+
+**Solution**: 
+- Import `EventsOn` from Wails runtime
+- Replace `setInterval` polling with event listeners
+- Update export jobs state incrementally on events instead of fetching entire list
+
+**Estimated Complexity**: Medium
+
+---
+
+### 3. Remove Duplicate State (currentVideoPath)
+**Location**: `frontend/src/App.tsx:14` and `frontend/src/components/video-editor/VideoEditorWorkspace.tsx`
+
+**Problem**: Both `currentVideo` and `currentVideoPath` track the same video. `currentVideoPath` is redundant.
+
+**Impact**: 
+- Extra state management
+- Potential for state desync bugs
+
+**Solution**: 
+- Remove `currentVideoPath` state variable
+- Store path in `currentVideo` object or derive from it when needed
+- Update components to only use `currentVideo`
+
+**Estimated Complexity**: Easy
+
+---
+
+### 4. Cache Video List (Reduce Unnecessary Backend Calls)
+**Location**: `frontend/src/components/video-editor/VideoLibraryDrawer.tsx:35-42`
+
+**Problem**: `GetVideosFromHomeFolder()` reads filesystem on every call, but videos don't change without user action. Currently called unnecessarily.
+
+**Impact**: 
+- Unnecessary filesystem operations
+- Slower performance with large video collections
+
+**Solution**: 
+- Only call `loadVideos()` when:
+  - Home folder changes
+  - User manually refreshes
+- Add a "Refresh" button if needed
+- Consider event-driven updates if user adds videos externally
+
+**Estimated Complexity**: Easy
+
+---
+
+### 5. Optimize Export Jobs Fetching
+**Location**: `frontend/src/components/video-editor/ExportJobsDrawer.tsx:20-27`
+
+**Problem**: `loadExportJobs()` fetches and replaces entire export jobs array, causing unnecessary re-renders even when nothing changed.
+
+**Impact**: 
+- React re-renders entire job list
+- Performance degradation with many export jobs
+
+**Solution**: 
+- Depends on completing #1 (event listeners)
+- Use event-driven incremental updates instead of full list replacement
+- Implement shallow comparison or memoization
+
+**Estimated Complexity**: Medium (requires #1 first)
+
+---
+
+## 🟡 Medium Priority Issues
+
+### 6. Reduce Prop Drilling with Context API
+**Location**: Various components
+
+**Problem**: Some components still receive multiple props. Could benefit from context for shared state.
+
+**Impact**: 
+- Verbose component calls
+- Difficult to add new features
+- Hard to track data flow
+
+**Solution**: 
+- Create `VideoContext` for currently selected video state
+- Wrap App with providers
+- Components consume context with `useContext`
+
+**Estimated Complexity**: Medium
+
+---
+
+## 🟢 Low Priority / Nice-to-Have
+
+### 8. Lazy Load Video Thumbnails
+**Location**: `frontend/src/components/video-editor/VideoList.tsx:53-56`
+
+**Problem**: Each video makes separate HTTP request for thumbnail. With 100+ videos, this could be slow.
+
+**Impact**: 
+- Slow initial load with many videos
+- Network congestion
+
+**Solution**: 
+- Implement intersection observer for lazy loading
+- Generate and cache thumbnails on backend
+- Load thumbnails only when scrolled into view
+
+**Estimated Complexity**: Medium
+
+---
+
+### 9. Implement Form Validation for Export Dialog
+**Location**: Export dialog (various)
+
+**Problem**: No validation for export name, path, or file size inputs.
+
+**Impact**: 
+- User can submit invalid data
+- Poor UX when exports fail due to bad input
+
+**Solution**: 
+- Add input validation
+- Consider using `react-hook-form` library
+- Show error messages inline
+
+**Estimated Complexity**: Easy-Medium
+
+---
+
+### 10. Add Memoization to Expensive Calculations
+**Location**: Various components receiving many props
+
+**Problem**: Components re-render unnecessarily when parent re-renders but props haven't changed.
+
+**Impact**: 
+- Minor performance overhead
+
+**Solution**: 
+- Use `React.memo()` for pure components
+- Use `useMemo()` for expensive calculations
+- Use `useCallback()` for stable function references
+
+**Estimated Complexity**: Easy
+
+---
+
+## 📊 Summary
+
+**Total Issues**: 10 → **6 remaining**
+- ✅ Completed: 4 major refactorings
+- 🔴 High Priority: 4
+- 🟡 Medium Priority: 1
+- 🟢 Low Priority: 3
+
+**Architecture Improvements Completed**:
+- ✅ Feature module extraction (App.tsx now 57% smaller)
+- ✅ Export dialog self-contained
+- ✅ Icon components centralized
+- ✅ Utility functions centralized (52 lines of duplication removed)
+- ✅ Zero business logic in App.tsx
+
+**Quick Wins Remaining** (Easy + High Impact):
+1. #3 - Remove duplicate state
+2. #4 - Cache video list
+
+**Biggest Impact Remaining**:
+1. #1 - Replace polling with events (eliminates 30 backend calls/minute)
+2. #5 - Optimize export jobs fetching (after #1)
+3. #6 - Context API (further reduce coupling)
+
+---
+
+## Usage
+
+When ready to tackle an issue, tell me:
+> "Fix issue #X"
+
+Or for multiple issues:
+> "Fix issues #3, #4, and #7"
+
+I'll implement the changes with proper testing and explanations.

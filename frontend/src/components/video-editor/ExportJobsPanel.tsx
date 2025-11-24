@@ -3,36 +3,14 @@ import {
   OpenExportedVideo,
   ShowExportInFolder,
 } from "../../../wailsjs/go/main/App";
+import { PlayCircleIcon, FolderIcon } from "../icons";
+import { formatTime, formatFileSize, formatDate } from "@/lib/formatters";
 
 interface ExportJobsPanelProps {
   jobs: main.ExportJob[];
 }
 
 export function ExportJobsPanel({ jobs }: ExportJobsPanelProps) {
-  const formatTime = (seconds: number): string => {
-    const mins = Math.floor(seconds / 60);
-    const secs = Math.floor(seconds % 60);
-    const ms = Math.floor((seconds % 1) * 100);
-    return `${mins}:${secs.toString().padStart(2, "0")}.${ms.toString().padStart(2, "0")}`;
-  };
-
-  const formatDate = (date: string): string => {
-    if (!date) return "N/A";
-    console.log(typeof date);
-    try {
-      const d = new Date(date);
-      return d.toLocaleString();
-    } catch {
-      return "N/A";
-    }
-  };
-
-  const formatFileSize = (bytes: number): string => {
-    if (!bytes) return "N/A";
-    const mb = bytes / (1024 * 1024);
-    return `${mb.toFixed(2)} MB`;
-  };
-
   const getStatusColor = (status: string): string => {
     switch (status) {
       case "completed":
@@ -177,25 +155,7 @@ export function ExportJobsPanel({ jobs }: ExportJobsPanelProps) {
                       className="flex-1 flex items-center justify-center gap-1 px-3 py-2 rounded-md text-xs font-medium bg-slate-700 text-white hover:bg-slate-600 border border-slate-600 transition-colors"
                       title="Open video"
                     >
-                      <svg
-                        className="w-4 h-4"
-                        fill="none"
-                        stroke="currentColor"
-                        viewBox="0 0 24 24"
-                      >
-                        <path
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          strokeWidth={2}
-                          d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"
-                        />
-                        <path
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          strokeWidth={2}
-                          d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
-                        />
-                      </svg>
+                      <PlayCircleIcon />
                       Open Video
                     </button>
                     <button
@@ -207,19 +167,7 @@ export function ExportJobsPanel({ jobs }: ExportJobsPanelProps) {
                       className="flex-1 flex items-center justify-center gap-1 px-3 py-2 rounded-md text-xs font-medium bg-slate-700 text-white hover:bg-slate-600 border border-slate-600 transition-colors"
                       title="Open location"
                     >
-                      <svg
-                        className="w-4 h-4"
-                        fill="none"
-                        stroke="currentColor"
-                        viewBox="0 0 24 24"
-                      >
-                        <path
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          strokeWidth={2}
-                          d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z"
-                        />
-                      </svg>
+                      <FolderIcon className="w-4 h-4" />
                       Show in Folder
                     </button>
                   </div>
