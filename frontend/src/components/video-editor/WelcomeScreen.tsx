@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import { SelectHomeFolder } from "../../../wailsjs/go/main/App";
-import { FolderIcon } from "../icons";
+import { SelectHomeFolder } from "../../../wailsjs/go/backend/App";
+import { FolderIcon } from "@/components/icons";
 
 interface WelcomeScreenProps {
   onComplete: () => void;

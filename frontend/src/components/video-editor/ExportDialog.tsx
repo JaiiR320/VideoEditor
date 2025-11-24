@@ -15,7 +15,7 @@ import {
   GetExportPreferences,
   SaveExportPreferences,
   GetExportFolder,
-} from "../../../wailsjs/go/main/App";
+} from "../../../wailsjs/go/backend/App";
 import { formatTime } from "@/lib/formatters";
 
 interface ExportDialogProps {

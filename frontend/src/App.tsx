@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { GetHomeFolder } from "../wailsjs/go/main/App";
+import { GetHomeFolder } from "../wailsjs/go/backend/App";
 import { Header } from "./components/video-editor/Header";
 import { VideoLibraryDrawer } from "./components/video-editor/VideoLibraryDrawer";
 import { ExportJobsDrawer } from "./components/video-editor/ExportJobsDrawer";

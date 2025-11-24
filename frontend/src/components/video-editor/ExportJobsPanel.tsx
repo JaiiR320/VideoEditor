@@ -1,13 +1,13 @@
-import { main } from "../../../wailsjs/go/models";
+import { config } from "../../../wailsjs/go/models";
 import {
   OpenExportedVideo,
   ShowExportInFolder,
-} from "../../../wailsjs/go/main/App";
-import { PlayCircleIcon, FolderIcon } from "../icons";
+} from "../../../wailsjs/go/backend/App";
+import { PlayCircleIcon, FolderIcon } from "@/components/icons";
 import { formatTime, formatFileSize, formatDate } from "@/lib/formatters";
 
 interface ExportJobsPanelProps {
-  jobs: main.ExportJob[];
+  jobs: config.ExportJob[];
 }
 
 export function ExportJobsPanel({ jobs }: ExportJobsPanelProps) {

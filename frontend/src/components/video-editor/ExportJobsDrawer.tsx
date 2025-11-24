@@ -1,9 +1,9 @@
 import { useState, useEffect } from "react";
 import { Drawer, DrawerContent } from "@/components/ui/drawer";
 import { ExportJobsPanel } from "./ExportJobsPanel";
-import { GetExportJobs } from "../../../wailsjs/go/main/App";
+import { GetExportJobs } from "../../../wailsjs/go/backend/App";
 import { EventsOn, EventsOff } from "../../../wailsjs/runtime/runtime";
-import { main } from "../../../wailsjs/go/models";
+import { config } from "../../../wailsjs/go/models";
 
 interface ExportJobsDrawerProps {
   open: boolean;
@@ -14,7 +14,7 @@ export function ExportJobsDrawer({
   open,
   onOpenChange,
 }: ExportJobsDrawerProps) {
-  const [exportJobs, setExportJobs] = useState<main.ExportJob[]>([]);
+  const [exportJobs, setExportJobs] = useState<config.ExportJob[]>([]);
 
   useEffect(() => {
     const loadExportJobs = async () => {
@@ -49,7 +49,7 @@ export function ExportJobsDrawer({
         return prevJobs.map((job) => {
           if (job.id === jobID) {
             // Create new instance preserving the ExportJob type
-            const updated = new main.ExportJob();
+            const updated = new config.ExportJob();
             Object.assign(updated, job, { status, progress });
             return updated;
           }
@@ -64,7 +64,7 @@ export function ExportJobsDrawer({
         prevJobs.map((job) => {
           if (job.id === jobID) {
             // Update job with completion state and actual file size
-            const updated = new main.ExportJob();
+            const updated = new config.ExportJob();
             Object.assign(updated, job, {
               status: "completed",
               progress: 100,

@@ -7,10 +7,10 @@ import {
   GetVideosFromHomeFolder,
   LoadVideoFromPath,
   OpenHomeFolder,
-} from "../../../wailsjs/go/main/App";
+} from "../../../wailsjs/go/backend/App";
 import { EventsOn } from "../../../wailsjs/runtime/runtime";
-import { main } from "../../../wailsjs/go/models";
-import type { Video } from "../../types/video";
+import { video } from "../../../wailsjs/go/models";
+import type { Video } from "@/types/video";
 
 interface VideoLibraryDrawerProps {
   open: boolean;
@@ -24,7 +24,7 @@ export function VideoLibraryDrawer({
   onVideoSelect,
 }: VideoLibraryDrawerProps) {
   const [homeFolder, setHomeFolder] = useState<string>("");
-  const [videos, setVideos] = useState<main.VideoFile[]>([]);
+  const [videos, setVideos] = useState<video.File[]>([]);
   const [loading, setLoading] = useState(false);
 
   const loadHomeFolder = useCallback(async () => {
@@ -95,7 +95,7 @@ export function VideoLibraryDrawer({
 
   // Listen for video folder changes from fsnotify
   useEffect(() => {
-    const handleVideosUpdated = (updatedVideos: main.VideoFile[]) => {
+    const handleVideosUpdated = (updatedVideos: video.File[]) => {
       console.log("📹 Video folder changed - updating list automatically");
       setVideos(updatedVideos || []);
     };

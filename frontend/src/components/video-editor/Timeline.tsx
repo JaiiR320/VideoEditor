@@ -1,5 +1,5 @@
 import { formatTime } from "@/lib/formatters";
-import type { VideoEditor } from "../../hooks/useVideoEditor";
+import type { VideoEditor } from "@/hooks/useVideoEditor";
 
 interface TimelineProps {
   fileName: string;

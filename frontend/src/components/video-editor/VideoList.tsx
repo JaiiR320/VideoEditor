@@ -1,10 +1,10 @@
 import { memo } from "react";
-import { main } from "../../../wailsjs/go/models";
+import { video } from "../../../wailsjs/go/models";
 import { formatFileSize } from "@/lib/formatters";
 import { FolderOpen } from "lucide-react";
 
 interface VideoListProps {
-  videos: main.VideoFile[];
+  videos: video.File[];
   onVideoSelect: (path: string) => void;
   homeFolder: string;
   onSelectFolder: () => void;

@@ -1,4 +1,4 @@
-export namespace main {
+export namespace config {
 	
 	export class ExportJob {
 	    id: string;
@@ -11,8 +11,7 @@ export namespace main {
 	    endTime: number;
 	    targetSize: number;
 	    actualSize?: number;
-	    // Go type: time
-	    createdAt: any;
+	    createdAt: string;
 	
 	    static createFrom(source: any = {}) {
 	        return new ExportJob(source);
@@ -30,26 +29,8 @@ export namespace main {
 	        this.endTime = source["endTime"];
 	        this.targetSize = source["targetSize"];
 	        this.actualSize = source["actualSize"];
-	        this.createdAt = this.convertValues(source["createdAt"], null);
+	        this.createdAt = source["createdAt"];
 	    }
-	
-		convertValues(a: any, classs: any, asMap: boolean = false): any {
-		    if (!a) {
-		        return a;
-		    }
-		    if (a.slice && a.map) {
-		        return (a as any[]).map(elem => this.convertValues(elem, classs));
-		    } else if ("object" === typeof a) {
-		        if (asMap) {
-		            for (const key of Object.keys(a)) {
-		                a[key] = new classs(a[key]);
-		            }
-		            return a;
-		        }
-		        return new classs(a);
-		    }
-		    return a;
-		}
 	}
 	export class ExportPreferences {
 	    preset: string;
@@ -65,7 +46,12 @@ export namespace main {
 	        this.targetSize = source["targetSize"];
 	    }
 	}
-	export class VideoFile {
+
+}
+
+export namespace video {
+	
+	export class File {
 	    name: string;
 	    path: string;
 	    size: number;
@@ -73,7 +59,7 @@ export namespace main {
 	    modifiedTime: any;
 	
 	    static createFrom(source: any = {}) {
-	        return new VideoFile(source);
+	        return new File(source);
 	    }
 	
 	    constructor(source: any = {}) {
@@ -102,12 +88,12 @@ export namespace main {
 		    return a;
 		}
 	}
-	export class VideoFileData {
+	export class FileData {
 	    url: string;
 	    fileName: string;
 	
 	    static createFrom(source: any = {}) {
-	        return new VideoFileData(source);
+	        return new FileData(source);
 	    }
 	
 	    constructor(source: any = {}) {

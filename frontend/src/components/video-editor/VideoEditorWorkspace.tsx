@@ -2,8 +2,8 @@ import { useState, useEffect, useRef } from "react";
 import { VideoPlayer } from "./VideoPlayer";
 import { Timeline } from "./Timeline";
 import { ExportDialog } from "./ExportDialog";
-import { useVideoEditor } from "../../hooks/useVideoEditor";
-import { GetExportJobs } from "../../../wailsjs/go/main/App";
+import { useVideoEditor } from "@/hooks/useVideoEditor";
+import { GetExportJobs } from "../../../wailsjs/go/backend/App";
 import { useVideo } from "@/hooks/useVideo";
 
 export function VideoEditorWorkspace() {

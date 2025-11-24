@@ -1,9 +1,9 @@
 import { Play, Pause, Square, Scissors, Download } from "lucide-react";
-import { main } from "../../../wailsjs/go/models";
-import type { VideoEditor } from "../../hooks/useVideoEditor";
+import { video } from "../../../wailsjs/go/models";
+import type { VideoEditor } from "@/hooks/useVideoEditor";
 
 interface VideoPlayerProps {
-  video: main.VideoFileData;
+  video: video.FileData;
   onExport: () => void;
   canExport: boolean;
   videoEditor: VideoEditor;
