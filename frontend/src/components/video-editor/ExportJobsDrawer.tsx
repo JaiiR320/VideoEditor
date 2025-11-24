@@ -59,9 +59,22 @@ export function ExportJobsDrawer({
     };
 
     // Listen for export complete events
-    const handleComplete = async () => {
-      // Reload all jobs to get final state with actual file size
-      await loadExportJobs();
+    const handleComplete = (jobID: string, actualSize: number) => {
+      setExportJobs((prevJobs) =>
+        prevJobs.map((job) => {
+          if (job.id === jobID) {
+            // Update job with completion state and actual file size
+            const updated = new main.ExportJob();
+            Object.assign(updated, job, {
+              status: "completed",
+              progress: 100,
+              actualSize: actualSize,
+            });
+            return updated;
+          }
+          return job;
+        }),
+      );
     };
 
     EventsOn("export:progress", handleProgress);

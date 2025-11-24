@@ -371,11 +371,13 @@ func (a *App) processExport(jobID, sourcePath string) {
 	}
 
 	// Get the actual file size
+	var actualSize int64
 	fileInfo, err := os.Stat(job.OutputPath)
 	if err == nil {
+		actualSize = fileInfo.Size()
 		a.exportMutex.Lock()
 		if job, exists := a.exportJobs[jobID]; exists {
-			job.ActualSize = fileInfo.Size()
+			job.ActualSize = actualSize
 		}
 		a.exportMutex.Unlock()
 	}
@@ -383,8 +385,8 @@ func (a *App) processExport(jobID, sourcePath string) {
 	// Mark as completed
 	a.updateJobStatus(jobID, "completed", 100, "")
 
-	// Emit event to frontend
-	runtime.EventsEmit(a.ctx, "export:complete", jobID)
+	// Emit completion event with actual file size to frontend
+	runtime.EventsEmit(a.ctx, "export:complete", jobID, actualSize)
 }
 
 // calculateBitrate calculates video bitrate to hit target file size

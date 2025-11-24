@@ -173,21 +173,25 @@
 
 ---
 
-### 5. Optimize Export Jobs Fetching
-**Location**: `frontend/src/components/video-editor/ExportJobsDrawer.tsx:20-27`
+### ~~5. Optimize Export Jobs Fetching~~ ✅
+**Status**: COMPLETED
 
-**Problem**: `loadExportJobs()` fetches and replaces entire export jobs array, causing unnecessary re-renders even when nothing changed.
+**What was done**:
+- Modified `export:complete` event to include `actualSize` parameter
+- Frontend now updates completed job incrementally instead of reloading entire job list
+- Removed the full `GetExportJobs()` call on completion
+- All export job updates are now purely event-driven (zero polling, zero unnecessary fetches)
 
-**Impact**: 
-- React re-renders entire job list
-- Performance degradation with many export jobs
+**Files changed**:
+- `app.go` - Updated `export:complete` event to emit `(jobID, actualSize)`
+- `frontend/src/components/video-editor/ExportJobsDrawer.tsx` - Handle completion incrementally
 
-**Solution**: 
-- Depends on completing #1 (event listeners)
-- Use event-driven incremental updates instead of full list replacement
-- Implement shallow comparison or memoization
-
-**Estimated Complexity**: Medium (requires #1 first)
+**Impact**:
+- Eliminated the last remaining unnecessary backend call for exports
+- 100% event-driven export monitoring (truly zero polling)
+- Only 1 backend call on mount, then pure event updates
+- Reduced re-renders (only the completed job updates, not entire list)
+- Better performance with many export jobs
 
 ---
 
@@ -279,9 +283,9 @@
 
 ## 📊 Summary
 
-**Total Issues**: 10 → **2 remaining**
-- ✅ Completed: 8 major refactorings
-- 🔴 High Priority: 1
+**Total Issues**: 10 → **1 remaining**
+- ✅ Completed: 9 major refactorings
+- 🔴 High Priority: 0
 - 🟡 Medium Priority: 1
 - 🟢 Low Priority: 0
 
@@ -315,9 +319,8 @@
 
 **Quick Wins Remaining**: None!
 
-**Biggest Impact Remaining**:
-1. #5 - Optimize export jobs fetching (can now be done with events in place)
-2. #6 - Context API (further reduce coupling)
+**Remaining Task**:
+1. #6 - Context API (reduce prop drilling further, improve component organization)
 
 ---
 
