@@ -6,6 +6,7 @@ import {
   GetHomeFolder,
   GetVideosFromHomeFolder,
   LoadVideoFromPath,
+  OpenHomeFolder,
 } from "../../../wailsjs/go/main/App";
 import { EventsOn } from "../../../wailsjs/runtime/runtime";
 import { main } from "../../../wailsjs/go/models";
@@ -50,6 +51,14 @@ export function VideoLibraryDrawer({
       console.error("Failed to select folder:", error);
     } finally {
       setLoading(false);
+    }
+  }, []);
+
+  const handleOpenFolder = useCallback(async () => {
+    try {
+      await OpenHomeFolder();
+    } catch (error) {
+      console.error("Failed to open folder:", error);
     }
   }, []);
 
@@ -110,6 +119,7 @@ export function VideoLibraryDrawer({
           onVideoSelect={handleLoadVideo}
           homeFolder={homeFolder}
           onSelectFolder={handleSelectFolder}
+          onOpenFolder={handleOpenFolder}
           loading={loading}
         />
       </DrawerContent>

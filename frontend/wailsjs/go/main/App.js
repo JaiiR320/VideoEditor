@@ -38,6 +38,10 @@ export function OpenExportedVideo(arg1) {
   return window['go']['main']['App']['OpenExportedVideo'](arg1);
 }
 
+export function OpenHomeFolder() {
+  return window['go']['main']['App']['OpenHomeFolder']();
+}
+
 export function OpenVideoFile() {
   return window['go']['main']['App']['OpenVideoFile']();
 }

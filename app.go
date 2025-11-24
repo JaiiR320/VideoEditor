@@ -599,6 +599,26 @@ func (a *App) ShowExportInFolder(filePath string) error {
 	return cmd.Start()
 }
 
+// OpenHomeFolder opens the home folder in the system file manager
+func (a *App) OpenHomeFolder() error {
+	if a.config.HomeFolder == "" {
+		return fmt.Errorf("no home folder set")
+	}
+
+	var cmd *exec.Cmd
+
+	switch os := os.Getenv("GOOS"); os {
+	case "windows":
+		cmd = exec.Command("explorer", a.config.HomeFolder)
+	case "darwin":
+		cmd = exec.Command("open", a.config.HomeFolder)
+	default: // linux
+		cmd = exec.Command("xdg-open", a.config.HomeFolder)
+	}
+
+	return cmd.Start()
+}
+
 // VideoFile represents a video file in the home folder
 type VideoFile struct {
 	Name         string    `json:"name"`

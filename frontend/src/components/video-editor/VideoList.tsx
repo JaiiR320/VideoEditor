@@ -1,12 +1,14 @@
 import { memo } from "react";
 import { main } from "../../../wailsjs/go/models";
 import { formatFileSize } from "@/lib/formatters";
+import { FolderOpen } from "lucide-react";
 
 interface VideoListProps {
   videos: main.VideoFile[];
   onVideoSelect: (path: string) => void;
   homeFolder: string;
   onSelectFolder: () => void;
+  onOpenFolder: () => void;
   loading: boolean;
 }
 
@@ -15,6 +17,7 @@ const VideoListComponent = ({
   onVideoSelect,
   homeFolder,
   onSelectFolder,
+  onOpenFolder,
   loading,
 }: VideoListProps) => {
   return (
@@ -32,13 +35,25 @@ const VideoListComponent = ({
               <span>No home folder selected</span>
             )}
           </div>
-          <button
-            onClick={onSelectFolder}
-            disabled={loading}
-            className="w-full px-4 py-2 rounded-md text-sm font-medium bg-slate-700 text-white hover:bg-slate-600 disabled:opacity-50 disabled:cursor-not-allowed transition-colors border border-slate-600"
-          >
-            {homeFolder ? "Change Folder" : "Select Home Folder"}
-          </button>
+          <div className="flex gap-2">
+            <button
+              onClick={onSelectFolder}
+              disabled={loading}
+              className="flex-1 px-4 py-2 rounded-md text-sm font-medium bg-slate-700 text-white hover:bg-slate-600 disabled:opacity-50 disabled:cursor-not-allowed transition-colors border border-slate-600"
+            >
+              {homeFolder ? "Change Folder" : "Select Home Folder"}
+            </button>
+            {homeFolder && (
+              <button
+                onClick={onOpenFolder}
+                disabled={loading}
+                className="px-3 py-2 rounded-md text-sm font-medium bg-slate-700 text-white hover:bg-slate-600 disabled:opacity-50 disabled:cursor-not-allowed transition-colors border border-slate-600"
+                title="Open folder in file manager"
+              >
+                <FolderOpen className="w-4 h-4" />
+              </button>
+            )}
+          </div>
         </div>
       </div>
       <div className="flex-1 overflow-y-auto">
