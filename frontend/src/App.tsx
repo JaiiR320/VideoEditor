@@ -6,13 +6,15 @@ import { ExportJobsDrawer } from "./components/video-editor/ExportJobsDrawer";
 import { VideoEditorWorkspace } from "./components/video-editor/VideoEditorWorkspace";
 import { WelcomeScreen } from "./components/video-editor/WelcomeScreen";
 import { FolderIcon, ClipboardIcon } from "./components/icons";
+import { VideoProvider } from "./contexts/VideoContext";
+import { useVideo } from "./hooks/useVideo";
 import type { Video } from "./types/video";
 
-export default function App() {
+function AppContent() {
   const [homeFolder, setHomeFolder] = useState<string>("");
-  const [currentVideo, setCurrentVideo] = useState<Video | null>(null);
   const [videoListOpen, setVideoListOpen] = useState(false);
   const [exportJobsOpen, setExportJobsOpen] = useState(false);
+  const { setCurrentVideo } = useVideo();
 
   useEffect(() => {
     // Check for existing home folder on mount
@@ -85,9 +87,17 @@ export default function App() {
 
       <div className="flex flex-1 overflow-hidden">
         <div className="flex-1 flex flex-col bg-slate-900">
-          <VideoEditorWorkspace currentVideo={currentVideo} />
+          <VideoEditorWorkspace />
         </div>
       </div>
     </div>
+  );
+}
+
+export default function App() {
+  return (
+    <VideoProvider>
+      <AppContent />
+    </VideoProvider>
   );
 }

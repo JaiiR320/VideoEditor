@@ -4,15 +4,10 @@ import { Timeline } from "./Timeline";
 import { ExportDialog } from "./ExportDialog";
 import { useVideoEditor } from "../../hooks/useVideoEditor";
 import { GetExportJobs } from "../../../wailsjs/go/main/App";
-import type { Video } from "../../types/video";
+import { useVideo } from "@/hooks/useVideo";
 
-interface VideoEditorWorkspaceProps {
-  currentVideo: Video | null;
-}
-
-export function VideoEditorWorkspace({
-  currentVideo,
-}: VideoEditorWorkspaceProps) {
+export function VideoEditorWorkspace() {
+  const { currentVideo } = useVideo();
   const [showExportDialog, setShowExportDialog] = useState(false);
   const videoEditor = useVideoEditor();
   const prevVideoPathRef = useRef<string>("");
