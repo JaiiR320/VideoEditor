@@ -4,6 +4,8 @@ import {main} from '../models';
 
 export function CancelExport(arg1:string):Promise<void>;
 
+export function GetExportFolder():Promise<string>;
+
 export function GetExportJobs():Promise<Array<main.ExportJob>>;
 
 export function GetExportPreferences():Promise<main.ExportPreferences>;

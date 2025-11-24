@@ -14,6 +14,7 @@ import {
   StartExport,
   GetExportPreferences,
   SaveExportPreferences,
+  GetExportFolder,
 } from "../../../wailsjs/go/main/App";
 import { formatTime } from "@/lib/formatters";
 
@@ -49,7 +50,7 @@ export function ExportDialog({
   const [targetSize, setTargetSize] = useState("10");
   const [preset, setPreset] = useState<"10mb" | "25mb" | "custom">("10mb");
 
-  // Load preferences from backend on mount
+  // Load preferences and last export folder from backend on mount
   useEffect(() => {
     GetExportPreferences()
       .then((prefs) => {
@@ -59,6 +60,14 @@ export function ExportDialog({
         }
       })
       .catch((err) => console.error("Failed to load export preferences:", err));
+
+    GetExportFolder()
+      .then((folder) => {
+        if (folder) {
+          setExportPath(folder);
+        }
+      })
+      .catch((err) => console.error("Failed to load export folder:", err));
   }, []);
 
   // Reset export name when video changes while dialog is open

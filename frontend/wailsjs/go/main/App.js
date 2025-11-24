@@ -6,6 +6,10 @@ export function CancelExport(arg1) {
   return window['go']['main']['App']['CancelExport'](arg1);
 }
 
+export function GetExportFolder() {
+  return window['go']['main']['App']['GetExportFolder']();
+}
+
 export function GetExportJobs() {
   return window['go']['main']['App']['GetExportJobs']();
 }

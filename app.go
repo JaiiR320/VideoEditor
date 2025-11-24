@@ -22,6 +22,7 @@ import (
 // Config holds user preferences
 type Config struct {
 	HomeFolder        string                `json:"homeFolder"`
+	ExportFolder      string                `json:"exportFolder,omitempty"`
 	ExportJobs        map[string]*ExportJob `json:"exportJobs,omitempty"`
 	ExportPreferences *ExportPreferences    `json:"exportPreferences,omitempty"`
 }
@@ -492,7 +493,7 @@ func (a *App) SelectHomeFolder() (string, error) {
 	return folderPath, nil
 }
 
-// SelectExportFolder opens a directory picker for export destination (doesn't save to config)
+// SelectExportFolder opens a directory picker for export destination and saves it to config
 func (a *App) SelectExportFolder() (string, error) {
 	folderPath, err := runtime.OpenDirectoryDialog(a.ctx, runtime.OpenDialogOptions{
 		Title: "Select Export Destination",
@@ -502,7 +503,18 @@ func (a *App) SelectExportFolder() (string, error) {
 		return "", err
 	}
 
+	if folderPath != "" {
+		// Save to config
+		a.config.ExportFolder = folderPath
+		a.saveConfig()
+	}
+
 	return folderPath, nil
+}
+
+// GetExportFolder returns the last used export folder
+func (a *App) GetExportFolder() string {
+	return a.config.ExportFolder
 }
 
 // GetHomeFolder returns the currently set home folder
