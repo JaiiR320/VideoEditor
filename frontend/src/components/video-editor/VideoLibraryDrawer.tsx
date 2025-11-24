@@ -6,8 +6,8 @@ import {
   GetHomeFolder,
   GetVideosFromHomeFolder,
   LoadVideoFromPath,
-  RefreshVideoList,
 } from "../../../wailsjs/go/main/App";
+import { EventsOn } from "../../../wailsjs/runtime/runtime";
 import { main } from "../../../wailsjs/go/models";
 import type { Video } from "../../types/video";
 
@@ -25,7 +25,6 @@ export function VideoLibraryDrawer({
   const [homeFolder, setHomeFolder] = useState<string>("");
   const [videos, setVideos] = useState<main.VideoFile[]>([]);
   const [loading, setLoading] = useState(false);
-  const [refreshing, setRefreshing] = useState(false);
 
   const loadHomeFolder = useCallback(async () => {
     try {
@@ -43,7 +42,7 @@ export function VideoLibraryDrawer({
       const folder = await SelectHomeFolder();
       if (folder) {
         setHomeFolder(folder);
-        // Load videos from disk (will populate cache)
+        // Load videos from disk (will populate cache and start watching)
         const videoList = await GetVideosFromHomeFolder();
         setVideos(videoList || []);
       }
@@ -51,18 +50,6 @@ export function VideoLibraryDrawer({
       console.error("Failed to select folder:", error);
     } finally {
       setLoading(false);
-    }
-  }, []);
-
-  const handleRefresh = useCallback(async () => {
-    try {
-      setRefreshing(true);
-      const videoList = await RefreshVideoList();
-      setVideos(videoList || []);
-    } catch (error) {
-      console.error("Failed to refresh videos:", error);
-    } finally {
-      setRefreshing(false);
     }
   }, []);
 
@@ -97,6 +84,21 @@ export function VideoLibraryDrawer({
     }
   }, [open, homeFolder, videos.length]);
 
+  // Listen for video folder changes from fsnotify
+  useEffect(() => {
+    const handleVideosUpdated = (updatedVideos: main.VideoFile[]) => {
+      console.log("📹 Video folder changed - updating list automatically");
+      setVideos(updatedVideos || []);
+    };
+
+    // EventsOn returns a cleanup function
+    const cleanup = EventsOn("videos:updated", handleVideosUpdated);
+
+    return () => {
+      cleanup();
+    };
+  }, []);
+
   // Memoize videos to prevent unnecessary re-renders
   const memoizedVideos = useMemo(() => videos, [videos]);
 
@@ -108,9 +110,7 @@ export function VideoLibraryDrawer({
           onVideoSelect={handleLoadVideo}
           homeFolder={homeFolder}
           onSelectFolder={handleSelectFolder}
-          onRefresh={handleRefresh}
           loading={loading}
-          refreshing={refreshing}
         />
       </DrawerContent>
     </Drawer>

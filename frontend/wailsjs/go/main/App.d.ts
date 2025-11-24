@@ -22,8 +22,6 @@ export function OpenExportedVideo(arg1:string):Promise<void>;
 
 export function OpenVideoFile():Promise<main.VideoFileData>;
 
-export function RefreshVideoList():Promise<Array<main.VideoFile>>;
-
 export function SaveExportPreferences(arg1:string,arg2:number):Promise<void>;
 
 export function SelectExportFolder():Promise<string>;

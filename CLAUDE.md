@@ -69,15 +69,22 @@ wails build
 
 3. **Video Caching**:
    - In-memory cache for video file lists from home folder
-   - Cache invalidated when home folder changes
-   - `GetVideosFromHomeFolder()` uses cache, `RefreshVideoList()` forces reload
+   - Cache automatically invalidated when fsnotify detects file changes
+   - `GetVideosFromHomeFolder()` returns cached list (instant)
 
-4. **Thumbnail Generation**:
+4. **File System Watching (fsnotify)**:
+   - Automatically watches home folder for video file changes (Create, Remove, Rename)
+   - Invalidates cache and reloads video list when changes detected
+   - Emits `videos:updated` event to frontend with fresh video list
+   - Watcher lifecycle: starts when home folder is set, stops/restarts when folder changes
+   - Only monitors video file extensions (.mp4, .avi, .mov, .mkv, .webm, .flv, .wmv, .m4v)
+
+5. **Thumbnail Generation**:
    - FFmpeg generates thumbnails at 1 second mark
    - Cached in `~/.cache/VideoEditor/thumbnails/` (MD5-based filenames)
    - Reduces bandwidth from MB to KB per thumbnail
 
-5. **Export System**:
+6. **Export System**:
    - Asynchronous export jobs using goroutines
    - Job state persisted in config file
    - Emits Wails events: `export:progress` and `export:complete`
@@ -87,7 +94,7 @@ wails build
 #### Wails-Exposed Methods:
 All public methods on the `App` struct are automatically exposed to the frontend:
 - `OpenVideoFile()`, `LoadVideoFromPath()`
-- `GetVideosFromHomeFolder()`, `RefreshVideoList()`
+- `GetVideosFromHomeFolder()` (returns cached list)
 - `SelectHomeFolder()`, `GetHomeFolder()`
 - `SelectExportFolder()`, `GetExportFolder()`
 - `StartExport()`, `GetExportJobs()`, `CancelExport()`
@@ -150,18 +157,25 @@ The app uses **Wails events** for real-time communication:
 **Backend emits:**
 - `export:progress` - Job status updates (pending, processing, completed, failed)
 - `export:complete` - Final completion with actual file size
+- `videos:updated` - Video list changes detected by fsnotify (includes updated list)
 
 **Frontend subscribes:**
-- `ExportJobsDrawer` listens to both events and updates UI incrementally
-- No polling - 100% event-driven export monitoring
+- `ExportJobsDrawer` listens to export events and updates UI incrementally
+- `VideoLibraryDrawer` listens to `videos:updated` and refreshes video list automatically
+- No polling - 100% event-driven for both exports and video folder monitoring
 
 ## Important Implementation Details
 
-### Video Caching Strategy
+### Video Caching & Auto-Update Strategy
 - First call to `GetVideosFromHomeFolder()` loads from disk and caches in memory
-- Subsequent calls return cached data instantly
-- Cache cleared when home folder changes
-- Manual refresh available via `RefreshVideoList()`
+- Subsequent calls return cached data instantly (no disk I/O)
+- **Cache automatically managed by fsnotify** - no manual refresh needed:
+  - Video files added → cache invalidated, reloaded, event emitted
+  - Video files removed → cache invalidated, reloaded, event emitted
+  - Video files renamed → cache invalidated, reloaded, event emitted
+- Frontend automatically receives updated list via `videos:updated` event
+- Watcher lifecycle: starts when home folder is selected, restarts when folder changes
+- **No refresh button needed** - file system is the source of truth
 
 ### Export Bitrate Calculation
 - Target size reduced by 10% to account for container overhead
@@ -202,18 +216,20 @@ Wails automatically generates TypeScript bindings in `frontend/wailsjs/`:
 1. Ensure FFmpeg is installed: `ffmpeg -version`
 2. Run `wails dev`
 3. Select a home folder containing video files
-4. Load a video from the library
-5. Set trim points on timeline
-6. Export with target file size
-7. Monitor export progress in jobs drawer
+4. Video list appears automatically
+5. **Test auto-refresh**: Add/remove/rename a video file in the folder while app is running - list updates automatically
+6. Load a video from the library
+7. Set trim points on timeline
+8. Export with target file size
+9. Monitor export progress in jobs drawer
 
 ## Common Pitfalls
 
 - **FFmpeg not in PATH**: Export and thumbnails will fail silently
 - **Video server port conflict**: If port 9876 is in use, video playback will fail
-- **Cache not invalidating**: Call `RefreshVideoList()` to force reload
 - **Event listener cleanup**: Always use `EventsOff()` in React cleanup (`useEffect` return)
 - **Context usage**: Components accessing video state should use `useVideo()` hook, not props
+- **fsnotify limitations**: Only watches the home folder itself, not subdirectories
 
 ## File Locations
 

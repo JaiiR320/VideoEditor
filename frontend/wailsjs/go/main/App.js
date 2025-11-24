@@ -42,10 +42,6 @@ export function OpenVideoFile() {
   return window['go']['main']['App']['OpenVideoFile']();
 }
 
-export function RefreshVideoList() {
-  return window['go']['main']['App']['RefreshVideoList']();
-}
-
 export function SaveExportPreferences(arg1, arg2) {
   return window['go']['main']['App']['SaveExportPreferences'](arg1, arg2);
 }

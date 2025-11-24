@@ -16,6 +16,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/fsnotify/fsnotify"
 	"github.com/wailsapp/wails/v2/pkg/runtime"
 )
 
@@ -59,6 +60,8 @@ type App struct {
 	exportMutex     sync.RWMutex
 	videoCache      []VideoFile
 	cacheMutex      sync.RWMutex
+	watcher         *fsnotify.Watcher
+	watcherMutex    sync.Mutex
 }
 
 // NewApp creates a new App application struct
@@ -74,6 +77,17 @@ func (a *App) startup(ctx context.Context) {
 	a.ctx = ctx
 	a.loadConfig()
 	a.startVideoServer()
+	a.initFileWatcher()
+
+	// Start watching home folder if it's already set
+	if a.config.HomeFolder != "" {
+		a.startWatchingFolder(a.config.HomeFolder)
+	}
+}
+
+// shutdown is called when the app closes
+func (a *App) shutdown(ctx context.Context) {
+	a.stopWatchingFolder()
 }
 
 // loadConfig loads the config from the user's config directory
@@ -479,6 +493,11 @@ func (a *App) SelectHomeFolder() (string, error) {
 		return "", nil
 	}
 
+	// Stop watching old folder
+	if a.config.HomeFolder != "" {
+		a.stopWatchingCurrentFolder()
+	}
+
 	// Save to config
 	a.config.HomeFolder = folderPath
 	if err := a.saveConfig(); err != nil {
@@ -489,6 +508,9 @@ func (a *App) SelectHomeFolder() (string, error) {
 	a.cacheMutex.Lock()
 	a.videoCache = nil
 	a.cacheMutex.Unlock()
+
+	// Start watching new folder
+	a.startWatchingFolder(folderPath)
 
 	return folderPath, nil
 }
@@ -602,12 +624,6 @@ func (a *App) GetVideosFromHomeFolder() ([]VideoFile, error) {
 	return a.loadVideosFromDisk()
 }
 
-// RefreshVideoList forces a reload of the video list from disk
-func (a *App) RefreshVideoList() ([]VideoFile, error) {
-	fmt.Println("⟳ Refreshing video list from disk...")
-	return a.loadVideosFromDisk()
-}
-
 // loadVideosFromDisk loads videos from disk and updates the cache
 func (a *App) loadVideosFromDisk() ([]VideoFile, error) {
 	if a.config.HomeFolder == "" {
@@ -683,4 +699,133 @@ func (a *App) LoadVideoFromPath(filePath string) (*VideoFileData, error) {
 		URL:      "http://127.0.0.1:9876/video",
 		FileName: filepath.Base(filePath),
 	}, nil
+}
+
+// initFileWatcher initializes the file system watcher
+func (a *App) initFileWatcher() {
+	watcher, err := fsnotify.NewWatcher()
+	if err != nil {
+		fmt.Printf("Failed to create file watcher: %v\n", err)
+		return
+	}
+	a.watcher = watcher
+
+	// Start watching for events in a goroutine
+	go a.watchFileEvents()
+}
+
+// watchFileEvents handles file system events
+func (a *App) watchFileEvents() {
+	if a.watcher == nil {
+		return
+	}
+
+	videoExtensions := map[string]bool{
+		".mp4": true, ".avi": true, ".mov": true, ".mkv": true,
+		".webm": true, ".flv": true, ".wmv": true, ".m4v": true,
+	}
+
+	for {
+		select {
+		case event, ok := <-a.watcher.Events:
+			if !ok {
+				return
+			}
+
+			// Check if this is a video file
+			ext := strings.ToLower(filepath.Ext(event.Name))
+			if !videoExtensions[ext] {
+				continue
+			}
+
+			// Handle Create, Remove, and Rename events
+			if event.Op&fsnotify.Create == fsnotify.Create ||
+				event.Op&fsnotify.Remove == fsnotify.Remove ||
+				event.Op&fsnotify.Rename == fsnotify.Rename {
+
+				fmt.Printf("Video folder changed: %s %s\n", event.Op, event.Name)
+
+				// Invalidate cache
+				a.cacheMutex.Lock()
+				a.videoCache = nil
+				a.cacheMutex.Unlock()
+
+				// Reload videos from disk
+				videos, err := a.loadVideosFromDisk()
+				if err != nil {
+					fmt.Printf("Failed to reload videos: %v\n", err)
+					continue
+				}
+
+				// Emit event to frontend with updated video list
+				runtime.EventsEmit(a.ctx, "videos:updated", videos)
+			}
+
+		case err, ok := <-a.watcher.Errors:
+			if !ok {
+				return
+			}
+			fmt.Printf("File watcher error: %v\n", err)
+		}
+	}
+}
+
+// startWatchingFolder starts watching the specified folder for changes
+func (a *App) startWatchingFolder(folderPath string) {
+	a.watcherMutex.Lock()
+	defer a.watcherMutex.Unlock()
+
+	if a.watcher == nil {
+		return
+	}
+
+	// Check if folder exists
+	if _, err := os.Stat(folderPath); os.IsNotExist(err) {
+		fmt.Printf("Folder does not exist: %s\n", folderPath)
+		return
+	}
+
+	// Add folder to watcher
+	err := a.watcher.Add(folderPath)
+	if err != nil {
+		fmt.Printf("Failed to watch folder %s: %v\n", folderPath, err)
+		return
+	}
+
+	fmt.Printf("✓ Now watching folder for changes: %s\n", folderPath)
+}
+
+// stopWatchingCurrentFolder stops watching the current home folder
+func (a *App) stopWatchingCurrentFolder() {
+	a.watcherMutex.Lock()
+	defer a.watcherMutex.Unlock()
+
+	if a.watcher == nil || a.config.HomeFolder == "" {
+		return
+	}
+
+	// Remove the current folder from watcher
+	err := a.watcher.Remove(a.config.HomeFolder)
+	if err != nil {
+		fmt.Printf("Failed to stop watching folder: %v\n", err)
+		return
+	}
+
+	fmt.Printf("✓ Stopped watching folder: %s\n", a.config.HomeFolder)
+}
+
+// stopWatchingFolder stops watching and closes the watcher (called on shutdown)
+func (a *App) stopWatchingFolder() {
+	a.watcherMutex.Lock()
+	defer a.watcherMutex.Unlock()
+
+	if a.watcher == nil {
+		return
+	}
+
+	// Close the watcher
+	err := a.watcher.Close()
+	if err != nil {
+		fmt.Printf("Failed to close watcher: %v\n", err)
+	}
 }
