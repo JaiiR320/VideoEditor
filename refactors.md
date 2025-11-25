@@ -228,29 +228,38 @@ const handlePlayheadDrag = createDragHandler("playhead");
 
 ---
 
-#### 7. Hardcoded Export Preset Buttons
-**File**: `frontend/src/components/video-editor/ExportDialog.tsx` (lines 125-163)
+#### 7. ~~Hardcoded Export Preset Buttons~~ ✅ **COMPLETED**
+**File**: `frontend/src/components/video-editor/ExportDialog.tsx`
 
-**Issue**: Three nearly identical button elements for presets with only label differences
+~~**Issue**: Three nearly identical button elements for presets with only label differences~~
 
-**Current**: Hardcoded buttons for "10 MB", "25 MB", "Custom"
+~~**Current**: Hardcoded buttons for "10 MB", "25 MB", "Custom"~~
 
-**Refactor**: Use config array:
+**Solution Implemented**: Use config array:
 ```typescript
-const presets = [
-  { id: "10mb", label: "10 MB" },
-  { id: "25mb", label: "25 MB" },
-  { id: "custom", label: "Custom" },
+const EXPORT_PRESETS = [
+  { id: "10mb" as const, label: "10 MB" },
+  { id: "25mb" as const, label: "25 MB" },
+  { id: "custom" as const, label: "Custom" },
 ];
 
-{presets.map(p => (
-  <button key={p.id} onClick={() => handlePresetChange(p.id)}>
+{EXPORT_PRESETS.map((p) => (
+  <button
+    key={p.id}
+    type="button"
+    onClick={() => handlePresetChange(p.id)}
+    className={`w-full px-3 py-2 rounded-md text-sm font-medium transition-colors ${
+      preset === p.id
+        ? "bg-blue-600 text-white hover:bg-blue-500"
+        : "bg-slate-700 text-white hover:bg-slate-600 border border-slate-600"
+    }`}
+  >
     {p.label}
   </button>
 ))}
 ```
 
-**Impact**: Easier to add/modify presets
+**Result**: ✅ Easier to add/modify presets, reduced ~26 lines to ~13 lines
 
 ---
 
@@ -503,13 +512,13 @@ if err != nil {
 
 ---
 
-### High Priority (Duplication)
+### High Priority (Duplication) ✅ **ALL COMPLETED**
 ~~6. Extract drag handler factory function~~ ✅ **COMPLETED**
 ~~7. Consolidate video extensions into single file~~ ✅ **COMPLETED**
-8. Refactor export preset buttons to use config array
+~~8. Refactor export preset buttons to use config array~~ ✅ **COMPLETED**
 
 **Estimated effort**: ~1.5 hours
-**Status**: 2/3 completed (~15 minutes remaining)
+**Status**: 3/3 completed ✅
 
 ---
 
@@ -540,12 +549,12 @@ if err != nil {
 ## COMPLETION STATUS
 
 - ✅ **Dead Code Removal**: COMPLETE (5/5 items, ~100 lines removed)
-- 🔄 **High Priority Duplication**: In progress (2/3 completed, ~58 lines removed)
+- ✅ **High Priority Duplication**: COMPLETE (3/3 items, ~71 lines removed)
 - ⏳ **Medium Priority Complexity**: Not started (5 items, ~1 hour estimated)
 - ⏳ **Low Priority Issues**: Not started (4 items, ~2 hours estimated)
 
-**Total Completed**: 7/17 items (~158 lines removed)
-**Total Remaining**: 10 refactoring opportunities (~3.75 hours estimated effort)
+**Total Completed**: 8/17 items (~171 lines removed)
+**Total Remaining**: 9 refactoring opportunities (~3 hours estimated effort)
 
 ---
 

@@ -18,6 +18,13 @@ import {
 } from "../../../wailsjs/go/backend/App";
 import { formatTime } from "@/lib/formatters";
 
+// Export preset configuration
+const EXPORT_PRESETS = [
+  { id: "10mb" as const, label: "10 MB" },
+  { id: "25mb" as const, label: "25 MB" },
+  { id: "custom" as const, label: "Custom" },
+];
+
 interface ExportDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -194,39 +201,20 @@ export function ExportDialog({
           <div className="space-y-2">
             <Label>Compression Preset</Label>
             <div className="grid grid-cols-3 gap-2">
-              <button
-                type="button"
-                onClick={() => handlePresetChange("10mb")}
-                className={`w-full px-3 py-2 rounded-md text-sm font-medium transition-colors ${
-                  preset === "10mb"
-                    ? "bg-blue-600 text-white hover:bg-blue-500"
-                    : "bg-slate-700 text-white hover:bg-slate-600 border border-slate-600"
-                }`}
-              >
-                10 MB
-              </button>
-              <button
-                type="button"
-                onClick={() => handlePresetChange("25mb")}
-                className={`w-full px-3 py-2 rounded-md text-sm font-medium transition-colors ${
-                  preset === "25mb"
-                    ? "bg-blue-600 text-white hover:bg-blue-500"
-                    : "bg-slate-700 text-white hover:bg-slate-600 border border-slate-600"
-                }`}
-              >
-                25 MB
-              </button>
-              <button
-                type="button"
-                onClick={() => handlePresetChange("custom")}
-                className={`w-full px-3 py-2 rounded-md text-sm font-medium transition-colors ${
-                  preset === "custom"
-                    ? "bg-blue-600 text-white hover:bg-blue-500"
-                    : "bg-slate-700 text-white hover:bg-slate-600 border border-slate-600"
-                }`}
-              >
-                Custom
-              </button>
+              {EXPORT_PRESETS.map((p) => (
+                <button
+                  key={p.id}
+                  type="button"
+                  onClick={() => handlePresetChange(p.id)}
+                  className={`w-full px-3 py-2 rounded-md text-sm font-medium transition-colors ${
+                    preset === p.id
+                      ? "bg-blue-600 text-white hover:bg-blue-500"
+                      : "bg-slate-700 text-white hover:bg-slate-600 border border-slate-600"
+                  }`}
+                >
+                  {p.label}
+                </button>
+              ))}
             </div>
           </div>
 
