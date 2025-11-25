@@ -21,17 +21,13 @@ export function VideoPlayer({
   videoEditor,
 }: VideoPlayerProps) {
   return (
-    <div
-      className="flex-1 flex flex-col bg-black opacity-100"
-      style={{ opacity: 1 }}
-    >
+    <div className="flex-1 flex flex-col bg-black opacity-100">
       {/* Video */}
       <div className="flex-1 flex items-center justify-center">
         <video
           key={video.fileName}
           src={video.url}
           className="max-w-full max-h-full opacity-100"
-          style={{ opacity: 1 }}
           onLoadedMetadata={videoEditor.handleVideoLoaded}
           onTimeUpdate={videoEditor.handleTimeUpdate}
         >

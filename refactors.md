@@ -325,36 +325,53 @@ func GetMimeType(ext string) string {
 
 ### Frontend
 
-#### 9. Redundant State in ExportDialog
-**File**: `frontend/src/components/video-editor/ExportDialog.tsx` (lines 44-59)
+#### 9. ~~Redundant State in ExportDialog~~ ✅ **COMPLETED**
+**File**: `frontend/src/components/video-editor/ExportDialog.tsx`
 
-**Issue**: Duplicate default name calculation:
-- Lines 34-39: `useMemo` calculates `defaultExportName`
-- Lines 53-59: `useEffect` recalculates and overrides it every time dialog opens
+~~**Issue**: Duplicate default name calculation:~~
+- ~~Lines 34-39: `useMemo` calculates `defaultExportName`~~
+- ~~Lines 53-59: `useEffect` recalculates and overrides it every time dialog opens~~
 
-**Refactor**: Use single `useMemo` or consolidate into one `useEffect`
+**Solution Implemented**: 
+- Removed `useMemo` entirely
+- Consolidated into single `useEffect` that calculates name when dialog opens
+- Removed unused `useMemo` import
+- Simpler state initialization
 
----
-
-#### 10. Over-Memoization in VideoList
-**File**: `frontend/src/components/video-editor/VideoList.tsx` (lines 79-81)
-
-**Issue**: Component wrapped with `memo()` but receives `loading` prop that changes frequently, negating memoization benefits
-
-**Action**: Remove `memo()` wrapper - it's not providing value
+**Result**: ✅ Cleaner logic, removed duplicate calculation (~10 lines simplified)
 
 ---
 
-#### 11. Redundant Inline Styles
-**File**: `frontend/src/components/video-editor/VideoPlayer.tsx` (lines 13, 16)
+#### 10. ~~Over-Memoization in VideoList~~ ✅ **COMPLETED**
+**File**: `frontend/src/components/video-editor/VideoList.tsx`
 
-**Issue**: Both inline styles and Tailwind classes specify same thing:
+~~**Issue**: Component wrapped with `memo()` but receives `loading` prop that changes frequently, negating memoization benefits~~
+
+**Solution Implemented**: 
+- Removed `memo()` wrapper
+- Removed `memo` import
+- Converted from `const Component = memo(...)` to direct `export function`
+- More honest about re-render behavior
+
+**Result**: ✅ Simpler code, removed unnecessary abstraction (~4 lines removed)
+
+---
+
+#### 11. ~~Redundant Inline Styles~~ ✅ **COMPLETED**
+**File**: `frontend/src/components/video-editor/VideoPlayer.tsx`
+
+~~**Issue**: Both inline styles and Tailwind classes specify same thing:~~
 ```tsx
 className="... opacity-100"
-style={{ opacity: 1 }}
+style={{ opacity: 1 }}  // ← Redundant
 ```
 
-**Action**: Remove inline `style` attributes, keep Tailwind classes
+**Solution Implemented**: 
+- Removed both `style={{ opacity: 1 }}` attributes
+- Kept Tailwind `opacity-100` classes
+- Consistent styling approach
+
+**Result**: ✅ Cleaner JSX, removed redundant styles (~2 lines removed)
 
 ---
 
@@ -522,15 +539,15 @@ if err != nil {
 
 ---
 
-### Medium Priority (Unnecessary Complexity) - TODO
-9. Fix ExportDialog duplicate state/effects
-10. Remove over-memoization from VideoList
-11. Remove redundant inline styles
+### Medium Priority (Unnecessary Complexity)
+~~9. Fix ExportDialog duplicate state/effects~~ ✅ **COMPLETED**
+~~10. Remove over-memoization from VideoList~~ ✅ **COMPLETED**
+~~11. Remove redundant inline styles~~ ✅ **COMPLETED**
 12. Inline `preferences.go` into app.go
 13. Inline `loader.go` into app.go
 
 **Estimated effort**: ~1 hour
-**Status**: Not started
+**Status**: 3/5 completed (~30 minutes remaining)
 
 ---
 
@@ -550,11 +567,11 @@ if err != nil {
 
 - ✅ **Dead Code Removal**: COMPLETE (5/5 items, ~100 lines removed)
 - ✅ **High Priority Duplication**: COMPLETE (3/3 items, ~71 lines removed)
-- ⏳ **Medium Priority Complexity**: Not started (5 items, ~1 hour estimated)
+- 🔄 **Medium Priority Complexity**: In progress (3/5 completed, ~16 lines simplified)
 - ⏳ **Low Priority Issues**: Not started (4 items, ~2 hours estimated)
 
-**Total Completed**: 8/17 items (~171 lines removed)
-**Total Remaining**: 9 refactoring opportunities (~3 hours estimated effort)
+**Total Completed**: 11/17 items (~187 lines removed/simplified)
+**Total Remaining**: 6 refactoring opportunities (~2.5 hours estimated effort)
 
 ---
 

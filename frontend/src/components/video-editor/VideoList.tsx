@@ -1,4 +1,3 @@
-import { memo } from "react";
 import { video } from "../../../wailsjs/go/models";
 import { formatFileSize } from "@/lib/formatters";
 import { FolderOpen } from "lucide-react";
@@ -12,14 +11,14 @@ interface VideoListProps {
   loading: boolean;
 }
 
-const VideoListComponent = ({
+export function VideoList({
   videos,
   onVideoSelect,
   homeFolder,
   onSelectFolder,
   onOpenFolder,
   loading,
-}: VideoListProps) => {
+}: VideoListProps) {
   return (
     <div className="flex flex-col h-full">
       <div className="p-4 border-b border-slate-700 space-y-3">
@@ -90,7 +89,4 @@ const VideoListComponent = ({
       </div>
     </div>
   );
-};
-
-// Memoize the component to prevent unnecessary re-renders
-export const VideoList = memo(VideoListComponent);
+}

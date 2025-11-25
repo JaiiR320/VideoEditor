@@ -1,4 +1,4 @@
-import { useState, useMemo, useEffect } from "react";
+import { useState, useEffect } from "react";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
@@ -43,17 +43,18 @@ export function ExportDialog({
   endTime,
 }: ExportDialogProps) {
   // Derive default export name from video filename
-  const defaultExportName = useMemo(() => {
-    if (!currentVideoFileName) return "";
-    const nameWithoutExt = currentVideoFileName.replace(/\.[^/.]+$/, "");
-    return `${nameWithoutExt}_clip`;
-  }, [currentVideoFileName]);
+  const defaultExportName = currentVideoFileName
+    ? currentVideoFileName.replace(/\.[^/.]+$/, "") + "_clip"
+    : "";
 
   // State
   const [exportPath, setExportPath] = useState("");
-  const [exportName, setExportName] = useState(() => defaultExportName);
+  const [exportName, setExportName] = useState("");
   const [targetSize, setTargetSize] = useState("10");
   const [preset, setPreset] = useState<"10mb" | "25mb" | "custom">("10mb");
+
+  // Use default name when dialog opens and user hasn't customized it
+  const effectiveExportName = exportName || defaultExportName;
 
   // Load preferences and last export folder from backend on mount
   useEffect(() => {
@@ -75,14 +76,14 @@ export function ExportDialog({
       .catch((err) => console.error("Failed to load export folder:", err));
   }, []);
 
-  // Reset export name when video changes while dialog is open
-  useEffect(() => {
-    if (open && defaultExportName && exportName !== defaultExportName) {
-      // Only update if dialog just opened or video changed
-      setExportName(defaultExportName);
+  const handleOpenChange = (newOpen: boolean) => {
+    // Reset custom name when dialog closes
+    if (!newOpen) {
+      setExportName("");
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open, defaultExportName]);
+    onOpenChange(newOpen);
+  };
+
   const handleSelectExportPath = async () => {
     try {
       const path = await SelectExportFolder();
@@ -136,7 +137,7 @@ export function ExportDialog({
       await StartExport(
         currentVideoPath,
         exportPath,
-        exportName,
+        effectiveExportName,
         startTime,
         endTime,
         targetSizeMB,
@@ -150,7 +151,7 @@ export function ExportDialog({
   };
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
+    <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogContent className="sm:max-w-[500px] bg-slate-800 text-white border-slate-700">
         <DialogHeader>
           <DialogTitle className="text-white">Export Video Clip</DialogTitle>
@@ -188,7 +189,7 @@ export function ExportDialog({
             <div className="flex gap-2 items-center">
               <Input
                 id="export-name"
-                value={exportName}
+                value={effectiveExportName}
                 onChange={(e) => setExportName(e.target.value)}
                 placeholder="clip_name"
                 className="flex-1"
@@ -266,7 +267,7 @@ export function ExportDialog({
         <DialogFooter>
           <button
             type="button"
-            onClick={() => onOpenChange(false)}
+            onClick={() => handleOpenChange(false)}
             className="px-4 py-2 rounded-md text-sm font-medium bg-slate-700 text-white hover:bg-slate-600 border border-slate-600 transition-colors"
           >
             Cancel
