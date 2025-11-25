@@ -99,92 +99,56 @@ export function useVideoEditor(): VideoEditor {
     videoRef.current.currentTime = newTime;
   };
 
-  const handleStartDrag = (e: React.MouseEvent<HTMLDivElement>) => {
-    e.stopPropagation();
-    if (!videoRef.current) return;
+  // Factory function to create drag handlers with shared logic
+  const createDragHandler =
+    (dragType: "start" | "end" | "playhead") =>
+    (e: React.MouseEvent<HTMLDivElement>) => {
+      e.stopPropagation();
+      if (!videoRef.current) return;
 
-    const handleMouseMove = (moveEvent: MouseEvent) => {
-      const timeline = (moveEvent.target as HTMLElement).closest(
-        ".timeline-track",
-      );
-      if (!timeline || !videoRef.current) return;
+      const handleMouseMove = (moveEvent: MouseEvent) => {
+        const timeline = (moveEvent.target as HTMLElement).closest(
+          ".timeline-track",
+        );
+        if (!timeline || !videoRef.current) return;
 
-      const rect = timeline.getBoundingClientRect();
-      const moveX = moveEvent.clientX - rect.left;
-      const percentage = Math.max(0, Math.min(1, moveX / rect.width));
-      const newStartTime = percentage * duration;
+        const rect = timeline.getBoundingClientRect();
+        const moveX = moveEvent.clientX - rect.left;
+        const percentage = Math.max(0, Math.min(1, moveX / rect.width));
+        const newTime = percentage * duration;
 
-      if (newStartTime < endTime) {
-        setStartTime(newStartTime);
-        videoRef.current.currentTime = newStartTime;
-      }
+        // Handle different drag types
+        switch (dragType) {
+          case "start":
+            if (newTime < endTime) {
+              setStartTime(newTime);
+              videoRef.current.currentTime = newTime;
+            }
+            break;
+          case "end":
+            if (newTime > startTime) {
+              setEndTime(newTime);
+              videoRef.current.currentTime = newTime;
+            }
+            break;
+          case "playhead":
+            videoRef.current.currentTime = newTime;
+            break;
+        }
+      };
+
+      const handleMouseUp = () => {
+        document.removeEventListener("mousemove", handleMouseMove);
+        document.removeEventListener("mouseup", handleMouseUp);
+      };
+
+      document.addEventListener("mousemove", handleMouseMove);
+      document.addEventListener("mouseup", handleMouseUp);
     };
 
-    const handleMouseUp = () => {
-      document.removeEventListener("mousemove", handleMouseMove);
-      document.removeEventListener("mouseup", handleMouseUp);
-    };
-
-    document.addEventListener("mousemove", handleMouseMove);
-    document.addEventListener("mouseup", handleMouseUp);
-  };
-
-  const handleEndDrag = (e: React.MouseEvent<HTMLDivElement>) => {
-    e.stopPropagation();
-    if (!videoRef.current) return;
-
-    const handleMouseMove = (moveEvent: MouseEvent) => {
-      const timeline = (moveEvent.target as HTMLElement).closest(
-        ".timeline-track",
-      );
-      if (!timeline || !videoRef.current) return;
-
-      const rect = timeline.getBoundingClientRect();
-      const moveX = moveEvent.clientX - rect.left;
-      const percentage = Math.max(0, Math.min(1, moveX / rect.width));
-      const newEndTime = percentage * duration;
-
-      if (newEndTime > startTime) {
-        setEndTime(newEndTime);
-        videoRef.current.currentTime = newEndTime;
-      }
-    };
-
-    const handleMouseUp = () => {
-      document.removeEventListener("mousemove", handleMouseMove);
-      document.removeEventListener("mouseup", handleMouseUp);
-    };
-
-    document.addEventListener("mousemove", handleMouseMove);
-    document.addEventListener("mouseup", handleMouseUp);
-  };
-
-  const handlePlayheadDrag = (e: React.MouseEvent<HTMLDivElement>) => {
-    e.stopPropagation();
-    if (!videoRef.current) return;
-
-    const handleMouseMove = (moveEvent: MouseEvent) => {
-      const timeline = (moveEvent.target as HTMLElement).closest(
-        ".timeline-track",
-      );
-      if (!timeline || !videoRef.current) return;
-
-      const rect = timeline.getBoundingClientRect();
-      const moveX = moveEvent.clientX - rect.left;
-      const percentage = Math.max(0, Math.min(1, moveX / rect.width));
-      const newTime = percentage * duration;
-
-      videoRef.current.currentTime = newTime;
-    };
-
-    const handleMouseUp = () => {
-      document.removeEventListener("mousemove", handleMouseMove);
-      document.removeEventListener("mouseup", handleMouseUp);
-    };
-
-    document.addEventListener("mousemove", handleMouseMove);
-    document.addEventListener("mouseup", handleMouseUp);
-  };
+  const handleStartDrag = createDragHandler("start");
+  const handleEndDrag = createDragHandler("end");
+  const handlePlayheadDrag = createDragHandler("playhead");
 
   const resetTrimPoints = () => {
     setStartTime(0);

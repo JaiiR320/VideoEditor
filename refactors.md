@@ -139,13 +139,13 @@ func (m *Manager) CancelExport(jobID string) error {
 
 ### Frontend
 
-#### 6. Drag Handler Duplication in `useVideoEditor`
-**File**: `frontend/src/hooks/useVideoEditor.ts` (lines 112-220)
+#### 6. ~~Drag Handler Duplication in `useVideoEditor`~~ ✅ **COMPLETED**
+**File**: `frontend/src/hooks/useVideoEditor.ts`
 
-**Issue**: Three nearly identical functions with ~84 lines of duplicated logic:
-- `handleStartDrag()` (lines 112-149)
-- `handleEndDrag()` (lines 151-188)  
-- `handlePlayheadDrag()` (lines 190-220)
+~~**Issue**: Three nearly identical functions with ~84 lines of duplicated logic:~~
+- ~~`handleStartDrag()` (lines 112-149)~~
+- ~~`handleEndDrag()` (lines 151-188)~~
+- ~~`handlePlayheadDrag()` (lines 190-220)~~
 
 **Pattern repeated 3 times**:
 ```typescript
@@ -168,20 +168,22 @@ document.addEventListener("mousemove", handleMouseMove);
 document.addEventListener("mouseup", handleMouseUp);
 ```
 
-**Refactor**: Extract factory function:
-```typescript
-type DragType = 'start' | 'end' | 'playhead';
+~~**Refactor**: Extract factory function~~
 
-const createDragHandler = (dragType: DragType) => (e: React.MouseEvent<HTMLDivElement>) => {
-  // Single implementation with switch statement for differences
+**Solution Implemented**:
+```typescript
+const createDragHandler = (dragType: "start" | "end" | "playhead") => {
+  return (e: React.MouseEvent<HTMLDivElement>) => {
+    // Shared drag logic with switch statement for type-specific behavior
+  };
 };
 
-const handleStartDrag = createDragHandler('start');
-const handleEndDrag = createDragHandler('end');
-const handlePlayheadDrag = createDragHandler('playhead');
+const handleStartDrag = createDragHandler("start");
+const handleEndDrag = createDragHandler("end");
+const handlePlayheadDrag = createDragHandler("playhead");
 ```
 
-**Impact**: Reduces ~84 lines to ~50 lines
+**Result**: ✅ Reduced ~84 lines to ~50 lines (34 lines removed)
 
 ---
 
@@ -455,13 +457,13 @@ if err != nil {
 
 ---
 
-### High Priority (Duplication) - TODO
-6. Extract drag handler factory function
+### High Priority (Duplication)
+~~6. Extract drag handler factory function~~ ✅ **COMPLETED**
 7. Consolidate video extensions into single file
 8. Refactor export preset buttons to use config array
 
 **Estimated effort**: ~1.5 hours
-**Status**: Not started
+**Status**: 1/3 completed (~45 minutes remaining)
 
 ---
 
@@ -492,11 +494,12 @@ if err != nil {
 ## COMPLETION STATUS
 
 - ✅ **Dead Code Removal**: COMPLETE (5/5 items, ~100 lines removed)
-- ⏳ **High Priority Duplication**: Not started (3 items, ~1.5 hours estimated)
+- 🔄 **High Priority Duplication**: In progress (1/3 completed, ~34 lines removed)
 - ⏳ **Medium Priority Complexity**: Not started (5 items, ~1 hour estimated)
 - ⏳ **Low Priority Issues**: Not started (4 items, ~2 hours estimated)
 
-**Total Remaining**: 12 refactoring opportunities (~4.5 hours estimated effort)
+**Total Completed**: 6/17 items (~134 lines removed)
+**Total Remaining**: 11 refactoring opportunities (~4 hours estimated effort)
 
 ---
 
