@@ -83,6 +83,7 @@ func (c *Cache) LoadFromDisk(homeFolder string) ([]File, error) {
 		fullPath := filepath.Join(homeFolder, entry.Name())
 		info, err := entry.Info()
 		if err != nil {
+			fmt.Printf("⚠ Warning: Failed to stat video file %s: %v\n", entry.Name(), err)
 			continue
 		}
 

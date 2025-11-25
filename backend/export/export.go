@@ -50,11 +50,17 @@ func (m *Manager) GetJobs() []*config.ExportJob {
 	return jobs
 }
 
-// GetJobsMap returns the jobs map for config saving
+// GetJobsMap returns a copy of the jobs map for config saving
 func (m *Manager) GetJobsMap() map[string]*config.ExportJob {
 	m.mutex.RLock()
 	defer m.mutex.RUnlock()
-	return m.jobs
+
+	// Return a copy to avoid race conditions when config is saved
+	jobsCopy := make(map[string]*config.ExportJob, len(m.jobs))
+	for k, v := range m.jobs {
+		jobsCopy[k] = v
+	}
+	return jobsCopy
 }
 
 // StartExport starts a new export job

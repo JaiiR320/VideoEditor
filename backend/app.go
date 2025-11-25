@@ -115,10 +115,19 @@ func (a *App) startVideoServer() {
 // initFileWatcher initializes the file system watcher
 func (a *App) initFileWatcher() {
 	var err error
-	a.videoWatcher, err = video.NewWatcher(a.videoCache, func(videos []video.File) {
-		// Emit event to frontend with updated video list
-		runtime.EventsEmit(a.ctx, "videos:updated", videos)
-	})
+	a.videoWatcher, err = video.NewWatcher(
+		a.videoCache,
+		func(videos []video.File) {
+			// Emit event to frontend with updated video list
+			runtime.EventsEmit(a.ctx, "videos:updated", videos)
+		},
+		func(videoPath string) {
+			// Delete thumbnail when video is removed
+			if err := thumbnail.Delete(videoPath); err != nil {
+				fmt.Printf("Failed to delete thumbnail: %v\n", err)
+			}
+		},
+	)
 	if err != nil {
 		fmt.Printf("Failed to create file watcher: %v\n", err)
 	}
@@ -172,6 +181,11 @@ func (a *App) SelectHomeFolder() (string, error) {
 
 	// Clear video cache when folder changes
 	a.videoCache.Invalidate()
+
+	// Clear thumbnail cache when changing folders to prevent unbounded growth
+	if err := thumbnail.ClearCache(); err != nil {
+		fmt.Printf("Warning: Failed to clear thumbnail cache: %v\n", err)
+	}
 
 	// Start watching new folder
 	a.videoWatcher.StartWatching(folderPath)

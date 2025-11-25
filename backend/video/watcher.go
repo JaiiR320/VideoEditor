@@ -11,24 +11,27 @@ import (
 
 // Watcher watches for file system changes in the video folder
 type Watcher struct {
-	watcher      *fsnotify.Watcher
-	mutex        sync.Mutex
-	onFileChange func([]File) // Callback when files change
-	cache        *Cache
-	homeFolder   string
+	watcher           *fsnotify.Watcher
+	mutex             sync.Mutex
+	onFileChange      func([]File) // Callback when files change
+	onThumbnailDelete func(string) // Callback to delete thumbnail for a video path
+	cache             *Cache
+	watchedFolders    map[string]bool // Track which folders are being watched
 }
 
 // NewWatcher creates a new file system watcher
-func NewWatcher(cache *Cache, onFileChange func([]File)) (*Watcher, error) {
+func NewWatcher(cache *Cache, onFileChange func([]File), onThumbnailDelete func(string)) (*Watcher, error) {
 	watcher, err := fsnotify.NewWatcher()
 	if err != nil {
 		return nil, fmt.Errorf("failed to create file watcher: %w", err)
 	}
 
 	w := &Watcher{
-		watcher:      watcher,
-		cache:        cache,
-		onFileChange: onFileChange,
+		watcher:           watcher,
+		cache:             cache,
+		onFileChange:      onFileChange,
+		onThumbnailDelete: onThumbnailDelete,
+		watchedFolders:    make(map[string]bool),
 	}
 
 	// Start watching for events in a goroutine
@@ -63,11 +66,21 @@ func (w *Watcher) watchFileEvents() {
 
 				fmt.Printf("Video folder changed: %s %s\n", event.Op, event.Name)
 
+				// Delete thumbnail if video was removed or renamed
+				if event.Op&fsnotify.Remove == fsnotify.Remove || event.Op&fsnotify.Rename == fsnotify.Rename {
+					if w.onThumbnailDelete != nil {
+						w.onThumbnailDelete(event.Name)
+					}
+				}
+
 				// Invalidate cache
 				w.cache.Invalidate()
 
+				// Get the folder path from the event (parent directory of the file)
+				folderPath := filepath.Dir(event.Name)
+
 				// Reload videos from disk
-				videos, err := w.cache.LoadFromDisk(w.homeFolder)
+				videos, err := w.cache.LoadFromDisk(folderPath)
 				if err != nil {
 					fmt.Printf("Failed to reload videos: %v\n", err)
 					continue
@@ -108,7 +121,7 @@ func (w *Watcher) StartWatching(folderPath string) error {
 		return fmt.Errorf("failed to watch folder %s: %w", folderPath, err)
 	}
 
-	w.homeFolder = folderPath
+	w.watchedFolders[folderPath] = true
 	fmt.Printf("✓ Now watching folder for changes: %s\n", folderPath)
 	return nil
 }
@@ -128,6 +141,7 @@ func (w *Watcher) StopWatching(folderPath string) error {
 		return fmt.Errorf("failed to stop watching folder: %w", err)
 	}
 
+	delete(w.watchedFolders, folderPath)
 	fmt.Printf("✓ Stopped watching folder: %s\n", folderPath)
 	return nil
 }
