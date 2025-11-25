@@ -12,20 +12,20 @@ import (
 
 // Manager handles export job management
 type Manager struct {
-	jobs       map[string]*config.ExportJob
-	mutex      sync.RWMutex
-	onProgress func(jobID, status string, progress float64)
-	onComplete func(jobID string, actualSize int64)
-	saveConfig func() error
+	jobs           map[string]*config.ExportJob
+	mutex          sync.RWMutex
+	onStatusChange func(jobID, status string)
+	onComplete     func(jobID string, actualSize int64)
+	saveConfig     func() error
 }
 
 // NewManager creates a new export manager
-func NewManager(onProgress func(string, string, float64), onComplete func(string, int64), saveConfig func() error) *Manager {
+func NewManager(onStatusChange func(string, string), onComplete func(string, int64), saveConfig func() error) *Manager {
 	return &Manager{
-		jobs:       make(map[string]*config.ExportJob),
-		onProgress: onProgress,
-		onComplete: onComplete,
-		saveConfig: saveConfig,
+		jobs:           make(map[string]*config.ExportJob),
+		onStatusChange: onStatusChange,
+		onComplete:     onComplete,
+		saveConfig:     saveConfig,
 	}
 }
 
@@ -71,7 +71,6 @@ func (m *Manager) StartExport(sourcePath, outputPath, fileName string, startTime
 		ID:         jobID,
 		FileName:   fileName,
 		Status:     "pending",
-		Progress:   0,
 		OutputPath: filepath.Join(outputPath, fileName+".mp4"),
 		StartTime:  startTime,
 		EndTime:    endTime,
@@ -87,8 +86,8 @@ func (m *Manager) StartExport(sourcePath, outputPath, fileName string, startTime
 	m.saveConfig()
 
 	// Emit event so frontend knows about the new job immediately
-	if m.onProgress != nil {
-		m.onProgress(jobID, "pending", 0.0)
+	if m.onStatusChange != nil {
+		m.onStatusChange(jobID, "pending")
 	}
 
 	// Start export in background
@@ -108,7 +107,7 @@ func (m *Manager) processExport(jobID, sourcePath string) {
 	}
 
 	// Update status to processing
-	m.updateJobStatus(jobID, "processing", 0, "")
+	m.updateJobStatus(jobID, "processing", "")
 
 	// Calculate duration and bitrate
 	duration := job.EndTime - job.StartTime
@@ -133,7 +132,7 @@ func (m *Manager) processExport(jobID, sourcePath string) {
 	err := cmd.Run()
 
 	if err != nil {
-		m.updateJobStatus(jobID, "failed", 0, err.Error())
+		m.updateJobStatus(jobID, "failed", err.Error())
 		return
 	}
 
@@ -150,7 +149,7 @@ func (m *Manager) processExport(jobID, sourcePath string) {
 	}
 
 	// Mark as completed
-	m.updateJobStatus(jobID, "completed", 100, "")
+	m.updateJobStatus(jobID, "completed", "")
 
 	// Emit completion event with actual file size
 	if m.onComplete != nil {
@@ -159,11 +158,10 @@ func (m *Manager) processExport(jobID, sourcePath string) {
 }
 
 // updateJobStatus updates job status and emits event
-func (m *Manager) updateJobStatus(jobID, status string, progress float64, errorMsg string) {
+func (m *Manager) updateJobStatus(jobID, status string, errorMsg string) {
 	m.mutex.Lock()
 	if job, exists := m.jobs[jobID]; exists {
 		job.Status = status
-		job.Progress = progress
 		job.ErrorMsg = errorMsg
 	}
 	m.mutex.Unlock()
@@ -171,7 +169,7 @@ func (m *Manager) updateJobStatus(jobID, status string, progress float64, errorM
 	// Save config to persist job status changes
 	m.saveConfig()
 
-	if m.onProgress != nil {
-		m.onProgress(jobID, status, progress)
+	if m.onStatusChange != nil {
+		m.onStatusChange(jobID, status)
 	}
 }

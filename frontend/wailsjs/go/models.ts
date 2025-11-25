@@ -4,7 +4,6 @@ export namespace config {
 	    id: string;
 	    fileName: string;
 	    status: string;
-	    progress: number;
 	    errorMsg?: string;
 	    outputPath: string;
 	    startTime: number;
@@ -22,7 +21,6 @@ export namespace config {
 	        this.id = source["id"];
 	        this.fileName = source["fileName"];
 	        this.status = source["status"];
-	        this.progress = source["progress"];
 	        this.errorMsg = source["errorMsg"];
 	        this.outputPath = source["outputPath"];
 	        this.startTime = source["startTime"];
@@ -104,4 +102,3 @@ export namespace video {
 	}
 
 }
-

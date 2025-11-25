@@ -29,12 +29,8 @@ export function ExportJobsDrawer({
     // Load jobs once on mount
     loadExportJobs();
 
-    // Listen for export progress events
-    const handleProgress = (
-      jobID: string,
-      status: string,
-      progress: number,
-    ) => {
+    // Listen for export status events
+    const handleStatusUpdate = (jobID: string, status: string) => {
       setExportJobs((prevJobs) => {
         // Check if job exists in our list
         const jobExists = prevJobs.some((job) => job.id === jobID);
@@ -50,7 +46,7 @@ export function ExportJobsDrawer({
           if (job.id === jobID) {
             // Create new instance preserving the ExportJob type
             const updated = new config.ExportJob();
-            Object.assign(updated, job, { status, progress });
+            Object.assign(updated, job, { status });
             return updated;
           }
           return job;
@@ -67,7 +63,6 @@ export function ExportJobsDrawer({
             const updated = new config.ExportJob();
             Object.assign(updated, job, {
               status: "completed",
-              progress: 100,
               actualSize: actualSize,
             });
             return updated;
@@ -77,7 +72,7 @@ export function ExportJobsDrawer({
       );
     };
 
-    EventsOn("export:progress", handleProgress);
+    EventsOn("export:progress", handleStatusUpdate);
     EventsOn("export:complete", handleComplete);
 
     // Cleanup event listeners on unmount

@@ -26,7 +26,6 @@ type ExportJob struct {
 	ID         string  `json:"id"`
 	FileName   string  `json:"fileName"`
 	Status     string  `json:"status"` // "pending", "processing", "completed", "failed"
-	Progress   float64 `json:"progress"`
 	ErrorMsg   string  `json:"errorMsg,omitempty"`
 	OutputPath string  `json:"outputPath"`
 	StartTime  float64 `json:"startTime"`

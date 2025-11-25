@@ -81,8 +81,8 @@ func (a *App) saveConfig() error {
 // initExportManager initializes the export manager
 func (a *App) initExportManager() {
 	a.exportManager = export.NewManager(
-		func(jobID, status string, progress float64) {
-			runtime.EventsEmit(a.ctx, "export:progress", jobID, status, progress)
+		func(jobID, status string) {
+			runtime.EventsEmit(a.ctx, "export:progress", jobID, status)
 		},
 		func(jobID string, actualSize int64) {
 			runtime.EventsEmit(a.ctx, "export:complete", jobID, actualSize)
