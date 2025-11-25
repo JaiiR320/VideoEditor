@@ -3,8 +3,6 @@
 import {config} from '../models';
 import {video} from '../models';
 
-export function CancelExport(arg1:string):Promise<void>;
-
 export function GetExportFolder():Promise<string>;
 
 export function GetExportJobs():Promise<Array<config.ExportJob>>;
@@ -15,15 +13,11 @@ export function GetHomeFolder():Promise<string>;
 
 export function GetVideosFromHomeFolder():Promise<Array<video.File>>;
 
-export function Greet(arg1:string):Promise<string>;
-
 export function LoadVideoFromPath(arg1:string):Promise<video.FileData>;
 
 export function OpenExportedVideo(arg1:string):Promise<void>;
 
 export function OpenHomeFolder():Promise<void>;
-
-export function OpenVideoFile():Promise<video.FileData>;
 
 export function SaveExportPreferences(arg1:string,arg2:number):Promise<void>;
 

@@ -12,14 +12,12 @@ import type { VideoEditor } from "@/hooks/useVideoEditor";
 interface VideoPlayerProps {
   video: video.FileData;
   onExport: () => void;
-  canExport: boolean;
   videoEditor: VideoEditor;
 }
 
 export function VideoPlayer({
   video,
   onExport,
-  canExport,
   videoEditor,
 }: VideoPlayerProps) {
   return (
@@ -91,8 +89,7 @@ export function VideoPlayer({
         <button
           type="button"
           onClick={onExport}
-          disabled={!canExport}
-          className="flex items-center justify-center gap-2 px-5 h-10 rounded-full bg-blue-600 hover:bg-blue-500 disabled:bg-slate-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+          className="flex items-center justify-center gap-2 px-5 h-10 rounded-full bg-blue-600 hover:bg-blue-500 transition-colors"
         >
           <Download className="h-4 w-4 text-white" />
           <span className="text-white text-sm font-medium">Export</span>

@@ -9,11 +9,8 @@ export type VideoEditor = {
   handleVideoLoaded: (e: React.SyntheticEvent<HTMLVideoElement>) => void;
   handleTimeUpdate: (e: React.SyntheticEvent<HTMLVideoElement>) => void;
   handlePlayPause: () => void;
-  handleStop: () => void;
   handleSetStartTime: () => void;
   handleSetEndTime: () => void;
-  handleSeekToStart: () => void;
-  handleSeekToEnd: () => void;
   handleSkipForward: () => void;
   handleSkipBackward: () => void;
   handleTimelineClick: (e: React.MouseEvent<HTMLDivElement>) => void;
@@ -55,13 +52,6 @@ export function useVideoEditor(): VideoEditor {
     }
   };
 
-  const handleStop = () => {
-    if (!videoRef.current) return;
-    videoRef.current.pause();
-    videoRef.current.currentTime = startTime;
-    setIsPlaying(false);
-  };
-
   const handleSetStartTime = () => {
     if (videoRef.current) {
       setStartTime(videoRef.current.currentTime);
@@ -77,18 +67,6 @@ export function useVideoEditor(): VideoEditor {
       if (startTime >= videoRef.current.currentTime) {
         setStartTime(0);
       }
-    }
-  };
-
-  const handleSeekToStart = () => {
-    if (videoRef.current) {
-      videoRef.current.currentTime = startTime;
-    }
-  };
-
-  const handleSeekToEnd = () => {
-    if (videoRef.current) {
-      videoRef.current.currentTime = endTime;
     }
   };
 
@@ -225,11 +203,8 @@ export function useVideoEditor(): VideoEditor {
     handleVideoLoaded,
     handleTimeUpdate,
     handlePlayPause,
-    handleStop,
     handleSetStartTime,
     handleSetEndTime,
-    handleSeekToStart,
-    handleSeekToEnd,
     handleSkipForward,
     handleSkipBackward,
     handleTimelineClick,

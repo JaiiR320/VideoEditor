@@ -9,7 +9,6 @@ import (
 	"VideoEditor/backend/video"
 	"context"
 	"fmt"
-	"path/filepath"
 
 	"github.com/wailsapp/wails/v2/pkg/runtime"
 )
@@ -123,44 +122,6 @@ func (a *App) initFileWatcher() {
 	}
 }
 
-// Greet returns a greeting for the given name
-func (a *App) Greet(name string) string {
-	return fmt.Sprintf("Hello %s, It's show time!", name)
-}
-
-// OpenVideoFile opens a file dialog and returns the video URL
-func (a *App) OpenVideoFile() (*video.FileData, error) {
-	filePath, err := runtime.OpenFileDialog(a.ctx, runtime.OpenDialogOptions{
-		Title: "Select a video file",
-		Filters: []runtime.FileFilter{
-			{
-				DisplayName: "Video Files",
-				Pattern:     "*.mp4;*.avi;*.mov;*.mkv;*.webm;*.flv;*.wmv;*.m4v",
-			},
-			{
-				DisplayName: "All Files",
-				Pattern:     "*.*",
-			},
-		},
-	})
-
-	if err != nil {
-		return nil, err
-	}
-
-	if filePath == "" {
-		return nil, nil
-	}
-
-	// Store the current file path
-	a.currentFilePath = filePath
-
-	return &video.FileData{
-		URL:      "http://127.0.0.1:9876/video",
-		FileName: filepath.Base(filePath),
-	}, nil
-}
-
 // LoadVideoFromPath loads a video file from a given path
 func (a *App) LoadVideoFromPath(filePath string) (*video.FileData, error) {
 	// Store the current file path
@@ -250,11 +211,6 @@ func (a *App) StartExport(sourcePath, outputPath, fileName string, startTime, en
 // GetExportJobs returns all export jobs
 func (a *App) GetExportJobs() []*config.ExportJob {
 	return a.exportManager.GetJobs()
-}
-
-// CancelExport cancels an export job
-func (a *App) CancelExport(jobID string) error {
-	return a.exportManager.CancelExport(jobID)
 }
 
 // GetExportPreferences returns the user's saved export preferences

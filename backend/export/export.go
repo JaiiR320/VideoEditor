@@ -169,15 +169,3 @@ func (m *Manager) updateJobStatus(jobID, status string, progress float64, errorM
 		m.onProgress(jobID, status, progress)
 	}
 }
-
-// CancelExport cancels an export job
-func (m *Manager) CancelExport(jobID string) error {
-	m.mutex.Lock()
-	defer m.mutex.Unlock()
-
-	if job, exists := m.jobs[jobID]; exists {
-		job.Status = "cancelled"
-		return nil
-	}
-	return fmt.Errorf("job not found")
-}

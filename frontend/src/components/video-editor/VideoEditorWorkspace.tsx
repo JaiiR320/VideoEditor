@@ -3,7 +3,6 @@ import { VideoPlayer } from "./VideoPlayer";
 import { Timeline } from "./Timeline";
 import { ExportDialog } from "./ExportDialog";
 import { useVideoEditor } from "@/hooks/useVideoEditor";
-import { GetExportJobs } from "../../../wailsjs/go/backend/App";
 import { useVideo } from "@/hooks/useVideo";
 
 export function VideoEditorWorkspace() {
@@ -55,15 +54,6 @@ export function VideoEditorWorkspace() {
     }
   }, [currentVideo?.path, videoEditor.resetTrimPoints, videoEditor]);
 
-  const handleExportComplete = async () => {
-    // Trigger export jobs refresh (could emit event or use context)
-    try {
-      await GetExportJobs();
-    } catch (error) {
-      console.error("Failed to refresh export jobs:", error);
-    }
-  };
-
   if (!currentVideo) {
     return (
       <div className="flex-1 flex items-center justify-center text-slate-400">
@@ -81,9 +71,6 @@ export function VideoEditorWorkspace() {
         <VideoPlayer
           video={currentVideo}
           onExport={() => setShowExportDialog(true)}
-          canExport={
-            !!currentVideo && videoEditor.startTime < videoEditor.endTime
-          }
           videoEditor={videoEditor}
         />
 
@@ -97,7 +84,6 @@ export function VideoEditorWorkspace() {
         currentVideoPath={currentVideo.path}
         startTime={videoEditor.startTime}
         endTime={videoEditor.endTime}
-        onExportComplete={handleExportComplete}
       />
     </>
   );

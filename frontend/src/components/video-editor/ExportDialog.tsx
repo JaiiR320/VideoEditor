@@ -25,7 +25,6 @@ interface ExportDialogProps {
   currentVideoPath: string | null;
   startTime: number;
   endTime: number;
-  onExportComplete?: () => void;
 }
 
 export function ExportDialog({
@@ -35,7 +34,6 @@ export function ExportDialog({
   currentVideoPath,
   startTime,
   endTime,
-  onExportComplete,
 }: ExportDialogProps) {
   // Derive default export name from video filename
   const defaultExportName = useMemo(() => {
@@ -139,11 +137,6 @@ export function ExportDialog({
 
       // Close dialog
       onOpenChange(false);
-
-      // Notify parent that export started (optional callback for refreshing export jobs)
-      if (onExportComplete) {
-        onExportComplete();
-      }
     } catch (error) {
       console.error("Failed to start export:", error);
     }
