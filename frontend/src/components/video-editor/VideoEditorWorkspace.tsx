@@ -12,26 +12,41 @@ export function VideoEditorWorkspace() {
   const videoEditor = useVideoEditor();
   const prevVideoPathRef = useRef<string>("");
 
-  // Handle spacebar for play/pause
+  // Handle keyboard shortcuts
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      // Only handle spacebar if we have a video loaded and not typing in an input
+      // Only handle keyboard shortcuts if we have a video loaded and not typing in an input
       if (
-        e.code === "Space" &&
-        currentVideo &&
-        !(e.target instanceof HTMLInputElement) &&
-        !(e.target instanceof HTMLTextAreaElement)
+        !currentVideo ||
+        e.target instanceof HTMLInputElement ||
+        e.target instanceof HTMLTextAreaElement
       ) {
+        return;
+      }
+
+      // Spacebar for play/pause
+      if (e.code === "Space") {
         e.preventDefault();
         videoEditor.handlePlayPause();
+      }
+
+      // Arrow keys for skipping
+      if (e.code === "ArrowLeft") {
+        e.preventDefault();
+        videoEditor.handleSkipBackward();
+      }
+
+      if (e.code === "ArrowRight") {
+        e.preventDefault();
+        videoEditor.handleSkipForward();
       }
     };
 
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [currentVideo, videoEditor.handlePlayPause, videoEditor]);
+  }, [currentVideo, videoEditor]);
 
-  // Reset trim points when video changes (track by path, not object reference)
+  // Reset trim points when video changes (track by path)
   useEffect(() => {
     const currentPath = currentVideo?.path || "";
     if (currentPath && currentPath !== prevVideoPathRef.current) {

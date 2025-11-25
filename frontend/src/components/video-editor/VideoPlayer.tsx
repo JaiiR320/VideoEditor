@@ -1,4 +1,11 @@
-import { Play, Pause, Square, Scissors, Download } from "lucide-react";
+import {
+  Play,
+  Pause,
+  Scissors,
+  Download,
+  SkipForward,
+  SkipBack,
+} from "lucide-react";
 import { video } from "../../../wailsjs/go/models";
 import type { VideoEditor } from "@/hooks/useVideoEditor";
 
@@ -38,6 +45,14 @@ export function VideoPlayer({
       <div className="flex items-center justify-center gap-2 p-3 bg-slate-900/50">
         <button
           type="button"
+          onClick={videoEditor.handleSkipBackward}
+          className="flex items-center justify-center w-10 h-10 rounded-full bg-slate-700 hover:bg-slate-600 transition-colors"
+          title="Skip backward 10 seconds"
+        >
+          <SkipBack className="h-5 w-5 text-white" />
+        </button>
+        <button
+          type="button"
           onClick={videoEditor.handlePlayPause}
           className="flex items-center justify-center w-10 h-10 rounded-full bg-slate-700 hover:bg-slate-600 transition-colors"
         >
@@ -49,10 +64,11 @@ export function VideoPlayer({
         </button>
         <button
           type="button"
-          onClick={videoEditor.handleStop}
+          onClick={videoEditor.handleSkipForward}
           className="flex items-center justify-center w-10 h-10 rounded-full bg-slate-700 hover:bg-slate-600 transition-colors"
+          title="Skip forward 10 seconds"
         >
-          <Square className="h-4 w-4 text-white" />
+          <SkipForward className="h-5 w-5 text-white" />
         </button>
         <div className="mx-2 h-6 w-px bg-slate-600" />
         <button

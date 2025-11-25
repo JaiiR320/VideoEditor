@@ -52,7 +52,29 @@ wails build
 ### Backend (Go)
 
 **Entry Point**: `main.go` - Creates the Wails app and binds the `App` struct  
-**Core Logic**: `app.go` - Contains all backend functionality
+**Core Logic**: `backend/app.go` - Main app struct and Wails method bindings
+
+#### Backend Directory Structure:
+```
+backend/
+├── app.go                  # Main App struct with Wails-exposed methods
+├── config/
+│   └── config.go          # Config loading/saving logic
+├── server/
+│   └── video_server.go    # HTTP server for video streaming
+├── video/
+│   ├── cache.go           # In-memory video cache
+│   ├── loader.go          # Video file loading
+│   └── watcher.go         # fsnotify file system watching
+├── export/
+│   ├── export.go          # Export job management
+│   ├── bitrate.go         # Bitrate calculation
+│   └── preferences.go     # Export preferences
+├── thumbnail/
+│   └── generator.go       # Thumbnail generation
+└── filesystem/
+    └── operations.go      # File system utilities
+```
 
 #### Key Backend Components:
 
@@ -92,14 +114,14 @@ wails build
    - Uses FFmpeg with libx264 video codec and AAC audio
 
 #### Wails-Exposed Methods:
-All public methods on the `App` struct are automatically exposed to the frontend:
-- `OpenVideoFile()`, `LoadVideoFromPath()`
-- `GetVideosFromHomeFolder()` (returns cached list)
-- `SelectHomeFolder()`, `GetHomeFolder()`
-- `SelectExportFolder()`, `GetExportFolder()`
-- `StartExport()`, `GetExportJobs()`, `CancelExport()`
-- `GetExportPreferences()`, `SaveExportPreferences()`
-- `OpenExportedVideo()`, `ShowExportInFolder()`
+All public methods on the `App` struct in `backend/app.go` are automatically exposed to the frontend:
+- **Video Loading**: `OpenVideoFile()`, `LoadVideoFromPath()`, `GetVideosFromHomeFolder()`
+- **Folder Management**: `SelectHomeFolder()`, `GetHomeFolder()`, `SelectExportFolder()`, `GetExportFolder()`
+- **Export Operations**: `StartExport()`, `GetExportJobs()`, `CancelExport()`
+- **Preferences**: `GetExportPreferences()`, `SaveExportPreferences()`
+- **File System**: `OpenExportedVideo()`, `ShowExportInFolder()`
+
+The `App` struct coordinates between the modular backend packages, delegating functionality to specialized components.
 
 ### Frontend (React + TypeScript)
 

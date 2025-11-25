@@ -14,6 +14,8 @@ export type VideoEditor = {
   handleSetEndTime: () => void;
   handleSeekToStart: () => void;
   handleSeekToEnd: () => void;
+  handleSkipForward: () => void;
+  handleSkipBackward: () => void;
   handleTimelineClick: (e: React.MouseEvent<HTMLDivElement>) => void;
   handleStartDrag: (e: React.MouseEvent<HTMLDivElement>) => void;
   handleEndDrag: (e: React.MouseEvent<HTMLDivElement>) => void;
@@ -87,6 +89,24 @@ export function useVideoEditor(): VideoEditor {
   const handleSeekToEnd = () => {
     if (videoRef.current) {
       videoRef.current.currentTime = endTime;
+    }
+  };
+
+  const handleSkipForward = () => {
+    if (videoRef.current) {
+      videoRef.current.currentTime = Math.min(
+        videoRef.current.currentTime + 10,
+        duration,
+      );
+    }
+  };
+
+  const handleSkipBackward = () => {
+    if (videoRef.current) {
+      videoRef.current.currentTime = Math.max(
+        videoRef.current.currentTime - 10,
+        0,
+      );
     }
   };
 
@@ -210,6 +230,8 @@ export function useVideoEditor(): VideoEditor {
     handleSetEndTime,
     handleSeekToStart,
     handleSeekToEnd,
+    handleSkipForward,
+    handleSkipBackward,
     handleTimelineClick,
     handleStartDrag,
     handleEndDrag,
