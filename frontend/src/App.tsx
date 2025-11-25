@@ -1,10 +1,10 @@
 import { useState, useEffect } from "react";
 import { GetHomeFolder } from "../wailsjs/go/backend/App";
-import { Header } from "./components/video-editor/Header";
-import { VideoLibraryDrawer } from "./components/video-editor/VideoLibraryDrawer";
-import { ExportJobsDrawer } from "./components/video-editor/ExportJobsDrawer";
+import { Header } from "./components/Header";
+import { VideoLibraryDrawer } from "./components/video-drawer/VideoLibraryDrawer";
+import { ExportJobsDrawer } from "./components/jobs-drawer/ExportJobsDrawer";
 import { VideoEditorWorkspace } from "./components/video-editor/VideoEditorWorkspace";
-import { WelcomeScreen } from "./components/video-editor/WelcomeScreen";
+import { WelcomeScreen } from "./components/WelcomeScreen";
 import { FolderIcon, ClipboardIcon } from "./components/icons";
 import { VideoProvider } from "./contexts/VideoContext";
 import { useVideo } from "./hooks/useVideo";

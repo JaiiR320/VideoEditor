@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import { SelectHomeFolder } from "../../../wailsjs/go/backend/App";
+import { SelectHomeFolder } from "wailsjs/go/backend/App";
 import { FolderIcon } from "@/components/icons";
 
 interface WelcomeScreenProps {

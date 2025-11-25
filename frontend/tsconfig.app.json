@@ -17,7 +17,8 @@
     /* Reslove paths */
     "baseUrl": ".",
     "paths": {
-      "@/*": ["./src/*"]
+      "@/*": ["./src/*"],
+      "wailsjs/*": ["./wailsjs/*"]
     },
     /* Linting */
     "strict": true,

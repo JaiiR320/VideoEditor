@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback, useMemo } from "react";
 import { Drawer, DrawerContent } from "@/components/ui/drawer";
-import { VideoList } from "./VideoList";
+import { VideoList } from "./VideoLibraryList";
 import {
   SelectHomeFolder,
   GetHomeFolder,
