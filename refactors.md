@@ -377,67 +377,34 @@ style={{ opacity: 1 }}  // ← Redundant
 
 ### Backend
 
-#### 12. Thin Wrapper File: `preferences.go`
-**File**: `backend/export/preferences.go` (entire file)
+#### 12. ~~Thin Wrapper File: `preferences.go`~~ ✅ **COMPLETED**
+**File**: `backend/export/preferences.go` (entire file - DELETED)
 
-**Issue**: Contains only 2 simple wrapper functions that add no value:
-- `GetPreferences()` - returns default if nil, otherwise returns config value
-- `SavePreferences()` - sets config struct fields
+~~**Issue**: Contains only 2 simple wrapper functions that add no value:~~
+- ~~`GetPreferences()` - returns default if nil, otherwise returns config value~~
+- ~~`SavePreferences()` - sets config struct fields~~
 
-**Current call chain**: 
-- Frontend → `app.go` methods → `preferences.go` functions → config struct
+**Solution Implemented**:
+- Deleted `backend/export/preferences.go`
+- Inlined logic directly into `GetExportPreferences()` and `SaveExportPreferences()` methods in `backend/app.go`
+- Removed unnecessary call chain: Frontend → `app.go` methods → ~~`preferences.go` functions~~ → config struct
 
-**Refactor**: Inline logic directly into `backend/app.go` methods:
-```go
-func (a *App) GetExportPreferences() *config.ExportPreferences {
-	if a.config.ExportPreferences == nil {
-		return &config.ExportPreferences{
-			Preset:     "10mb",
-			TargetSize: 10,
-		}
-	}
-	return a.config.ExportPreferences
-}
-
-func (a *App) SaveExportPreferences(preset string, targetSize int) error {
-	a.config.ExportPreferences = &config.ExportPreferences{
-		Preset:     preset,
-		TargetSize: targetSize,
-	}
-	return a.saveConfig()
-}
-```
-
-**Action**: Delete `backend/export/preferences.go`, move logic to `app.go`
-
-**Impact**: Removes unnecessary file and indirection
+**Result**: ✅ Removed thin wrapper file, eliminated indirection (~25 lines removed)
 
 ---
 
-#### 13. Thin Wrapper File: `loader.go`
-**File**: `backend/video/loader.go` (entire file)
+#### 13. ~~Thin Wrapper File: `loader.go`~~ ✅ **COMPLETED**
+**File**: `backend/video/loader.go` (entire file - DELETED)
 
-**Issue**: Contains single function `LoadFromPath()` that just does a stat check and returns hardcoded values
+~~**Issue**: Contains single function `LoadFromPath()` that just does a stat check and returns hardcoded values~~
 
-**Current code**:
-```go
-func LoadFromPath(filePath string) (*FileData, error) {
-	if _, err := os.Stat(filePath); os.IsNotExist(err) {
-		return nil, fmt.Errorf("file does not exist")
-	}
+**Solution Implemented**:
+- Deleted `backend/video/loader.go`
+- Inlined `LoadFromPath()` logic directly into `LoadVideoFromPath()` method in `backend/app.go`
+- Moved `FileData` type definition to `backend/video/cache.go` (more appropriate location alongside `File` type)
+- Removed unnecessary function call indirection
 
-	return &FileData{
-		URL:      "http://127.0.0.1:9876/video",
-		FileName: filepath.Base(filePath),
-	}, nil
-}
-```
-
-**Refactor**: Inline into `backend/app.go` `LoadVideoFromPath()` method
-
-**Action**: Delete `backend/video/loader.go`, move logic to `app.go`
-
-**Impact**: Removes unnecessary abstraction
+**Result**: ✅ Removed thin wrapper file, simplified code structure (~25 lines removed)
 
 ---
 
@@ -539,15 +506,15 @@ if err != nil {
 
 ---
 
-### Medium Priority (Unnecessary Complexity)
+### Medium Priority (Unnecessary Complexity) ✅ **ALL COMPLETED**
 ~~9. Fix ExportDialog duplicate state/effects~~ ✅ **COMPLETED**
 ~~10. Remove over-memoization from VideoList~~ ✅ **COMPLETED**
 ~~11. Remove redundant inline styles~~ ✅ **COMPLETED**
-12. Inline `preferences.go` into app.go
-13. Inline `loader.go` into app.go
+~~12. Inline `preferences.go` into app.go~~ ✅ **COMPLETED**
+~~13. Inline `loader.go` into app.go~~ ✅ **COMPLETED**
 
 **Estimated effort**: ~1 hour
-**Status**: 3/5 completed (~30 minutes remaining)
+**Status**: 5/5 completed ✅
 
 ---
 
@@ -567,23 +534,42 @@ if err != nil {
 
 - ✅ **Dead Code Removal**: COMPLETE (5/5 items, ~100 lines removed)
 - ✅ **High Priority Duplication**: COMPLETE (3/3 items, ~71 lines removed)
-- 🔄 **Medium Priority Complexity**: In progress (3/5 completed, ~16 lines simplified)
+- ✅ **Medium Priority Complexity**: COMPLETE (5/5 items, ~66 lines simplified)
 - ⏳ **Low Priority Issues**: Not started (4 items, ~2 hours estimated)
 
-**Total Completed**: 11/17 items (~187 lines removed/simplified)
-**Total Remaining**: 6 refactoring opportunities (~2.5 hours estimated effort)
+**Total Completed**: 13/17 items (~237 lines removed/simplified)
+**Total Remaining**: 4 refactoring opportunities (~2 hours estimated effort)
 
 ---
 
-## FILES MODIFIED (Dead Code Removal - Completed ✅)
+## FILES MODIFIED
 
-### Frontend
+### Dead Code Removal (Completed ✅)
+
+**Frontend**:
 - [x] `frontend/src/hooks/useVideoEditor.ts` - Removed 3 unused functions (~27 lines)
 - [x] `frontend/src/components/video-editor/VideoEditorWorkspace.tsx` - Removed unused callback (~12 lines)
 - [x] `frontend/src/components/video-editor/ExportDialog.tsx` - Removed callback prop (~7 lines)
 
-### Backend
+**Backend**:
 - [x] `backend/app.go` - Removed Greet(), OpenVideoFile(), CancelExport() wrapper (~43 lines)
 - [x] `backend/export/export.go` - Removed CancelExport() method (~11 lines)
 
 **Verification**: Both frontend (`pnpm build`) and backend (`go build`) compile successfully ✅
+
+---
+
+### Medium Priority Complexity (Completed ✅)
+
+**Frontend**:
+- [x] `frontend/src/components/video-editor/ExportDialog.tsx` - Fixed duplicate state/effects (~10 lines)
+- [x] `frontend/src/components/video-editor/VideoList.tsx` - Removed over-memoization (~4 lines)
+- [x] `frontend/src/components/video-editor/VideoPlayer.tsx` - Removed redundant inline styles (~2 lines)
+
+**Backend**:
+- [x] `backend/app.go` - Inlined preferences.go and loader.go logic (~20 lines added)
+- [x] `backend/export/preferences.go` - **DELETED** (~25 lines removed)
+- [x] `backend/video/loader.go` - **DELETED** (~25 lines removed)
+- [x] `backend/video/cache.go` - Added FileData type definition (~6 lines)
+
+**Verification**: Backend builds successfully (`go build`) ✅

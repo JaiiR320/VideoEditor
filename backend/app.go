@@ -9,6 +9,8 @@ import (
 	"VideoEditor/backend/video"
 	"context"
 	"fmt"
+	"os"
+	"path/filepath"
 
 	"github.com/wailsapp/wails/v2/pkg/runtime"
 )
@@ -127,7 +129,15 @@ func (a *App) LoadVideoFromPath(filePath string) (*video.FileData, error) {
 	// Store the current file path
 	a.currentFilePath = filePath
 
-	return video.LoadFromPath(filePath)
+	// Check if file exists
+	if _, err := os.Stat(filePath); os.IsNotExist(err) {
+		return nil, fmt.Errorf("file does not exist")
+	}
+
+	return &video.FileData{
+		URL:      "http://127.0.0.1:9876/video",
+		FileName: filepath.Base(filePath),
+	}, nil
 }
 
 // GetVideosFromHomeFolder returns all video files in the home folder (uses cache)
@@ -215,12 +225,22 @@ func (a *App) GetExportJobs() []*config.ExportJob {
 
 // GetExportPreferences returns the user's saved export preferences
 func (a *App) GetExportPreferences() *config.ExportPreferences {
-	return export.GetPreferences(a.config)
+	if a.config.ExportPreferences == nil {
+		// Return default preferences
+		return &config.ExportPreferences{
+			Preset:     "10mb",
+			TargetSize: 10,
+		}
+	}
+	return a.config.ExportPreferences
 }
 
 // SaveExportPreferences saves the user's export preferences
 func (a *App) SaveExportPreferences(preset string, targetSize int) error {
-	export.SavePreferences(a.config, preset, targetSize)
+	a.config.ExportPreferences = &config.ExportPreferences{
+		Preset:     preset,
+		TargetSize: targetSize,
+	}
 	return a.saveConfig()
 }
 

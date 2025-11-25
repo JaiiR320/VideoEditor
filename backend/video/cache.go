@@ -17,6 +17,12 @@ type File struct {
 	ModifiedTime time.Time `json:"modifiedTime"`
 }
 
+// FileData contains the video file information for playback
+type FileData struct {
+	URL      string `json:"url"`
+	FileName string `json:"fileName"`
+}
+
 // Cache manages video file caching
 type Cache struct {
 	videos []File
