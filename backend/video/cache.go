@@ -5,7 +5,6 @@ import (
 	"os"
 	"path/filepath"
 	"sort"
-	"strings"
 	"sync"
 	"time"
 )
@@ -58,10 +57,6 @@ func (c *Cache) LoadFromDisk(homeFolder string) ([]File, error) {
 	}
 
 	var videos []File
-	videoExtensions := map[string]bool{
-		".mp4": true, ".avi": true, ".mov": true, ".mkv": true,
-		".webm": true, ".flv": true, ".wmv": true, ".m4v": true,
-	}
 
 	// Read directory
 	entries, err := os.ReadDir(homeFolder)
@@ -74,8 +69,8 @@ func (c *Cache) LoadFromDisk(homeFolder string) ([]File, error) {
 			continue
 		}
 
-		ext := strings.ToLower(filepath.Ext(entry.Name()))
-		if !videoExtensions[ext] {
+		ext := filepath.Ext(entry.Name())
+		if !IsVideoFile(ext) {
 			continue
 		}
 

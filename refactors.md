@@ -172,18 +172,59 @@ document.addEventListener("mouseup", handleMouseUp);
 
 **Solution Implemented**:
 ```typescript
-const createDragHandler = (dragType: "start" | "end" | "playhead") => {
-  return (e: React.MouseEvent<HTMLDivElement>) => {
-    // Shared drag logic with switch statement for type-specific behavior
+// Curried arrow function - returns a drag handler for the specified type
+const createDragHandler = (dragType: "start" | "end" | "playhead") => (
+  e: React.MouseEvent<HTMLDivElement>,
+) => {
+  e.stopPropagation();
+  if (!videoRef.current) return;
+
+  const handleMouseMove = (moveEvent: MouseEvent) => {
+    // Shared timeline calculation logic
+    const timeline = (moveEvent.target as HTMLElement).closest(".timeline-track");
+    if (!timeline || !videoRef.current) return;
+
+    const rect = timeline.getBoundingClientRect();
+    const moveX = moveEvent.clientX - rect.left;
+    const percentage = Math.max(0, Math.min(1, moveX / rect.width));
+    const newTime = percentage * duration;
+
+    // Type-specific behavior via switch
+    switch (dragType) {
+      case "start":
+        if (newTime < endTime) {
+          setStartTime(newTime);
+          videoRef.current.currentTime = newTime;
+        }
+        break;
+      case "end":
+        if (newTime > startTime) {
+          setEndTime(newTime);
+          videoRef.current.currentTime = newTime;
+        }
+        break;
+      case "playhead":
+        videoRef.current.currentTime = newTime;
+        break;
+    }
   };
+
+  const handleMouseUp = () => {
+    document.removeEventListener("mousemove", handleMouseMove);
+    document.removeEventListener("mouseup", handleMouseUp);
+  };
+
+  document.addEventListener("mousemove", handleMouseMove);
+  document.addEventListener("mouseup", handleMouseUp);
 };
 
+// Create handlers using factory
 const handleStartDrag = createDragHandler("start");
 const handleEndDrag = createDragHandler("end");
 const handlePlayheadDrag = createDragHandler("playhead");
 ```
 
-**Result**: ✅ Reduced ~84 lines to ~50 lines (34 lines removed)
+**Result**: ✅ Reduced ~84 lines to ~50 lines (34 lines removed, cleaner curried function pattern)
 
 ---
 
@@ -215,13 +256,14 @@ const presets = [
 
 ### Backend
 
-#### 8. Video Extensions Duplicated 3 Times
-**Files**: 
-- `backend/video/cache.go` (lines 38-42)
-- `backend/video/watcher.go` (lines 31-36)
-- `backend/server/video_server.go` (lines 91-99)
+#### 8. ~~Video Extensions Duplicated 3 Times~~ ✅ **COMPLETED**
+**Files Modified**: 
+- Created: `backend/video/formats.go` (new shared constants file)
+- Updated: `backend/video/cache.go`
+- Updated: `backend/video/watcher.go`
+- Updated: `backend/server/video_server.go`
 
-**Issue**: Same video extension map defined in 3 different places:
+~~**Issue**: Same video extension map defined in 3 different places:~~
 ```go
 videoExtensions := map[string]bool{
 	".mp4": true, ".avi": true, ".mov": true, ".mkv": true,
@@ -229,9 +271,13 @@ videoExtensions := map[string]bool{
 }
 ```
 
-**Refactor**: Create `backend/video/formats.go`:
+**Solution Implemented**:
+
+Created `backend/video/formats.go`:
 ```go
 package video
+
+import "strings"
 
 var SupportedFormats = map[string]string{
 	".mp4":  "video/mp4",
@@ -257,12 +303,12 @@ func GetMimeType(ext string) string {
 }
 ```
 
-**Files to update**:
-- `backend/video/cache.go` - replace map with `IsVideoFile()` call
-- `backend/video/watcher.go` - replace map with `IsVideoFile()` call
-- `backend/server/video_server.go` - replace map with `GetMimeType()` call
+**Updated files**:
+- `cache.go`: Now uses `IsVideoFile(ext)` instead of local map
+- `watcher.go`: Now uses `IsVideoFile(ext)` instead of local map
+- `video_server.go`: Now uses `video.GetMimeType(ext)` instead of local getMimeType()
 
-**Impact**: Single source of truth for supported formats
+**Result**: ✅ Single source of truth, removed 3 duplicate maps (~24 lines removed)
 
 ---
 
@@ -459,11 +505,11 @@ if err != nil {
 
 ### High Priority (Duplication)
 ~~6. Extract drag handler factory function~~ ✅ **COMPLETED**
-7. Consolidate video extensions into single file
+~~7. Consolidate video extensions into single file~~ ✅ **COMPLETED**
 8. Refactor export preset buttons to use config array
 
 **Estimated effort**: ~1.5 hours
-**Status**: 1/3 completed (~45 minutes remaining)
+**Status**: 2/3 completed (~15 minutes remaining)
 
 ---
 
@@ -494,12 +540,12 @@ if err != nil {
 ## COMPLETION STATUS
 
 - ✅ **Dead Code Removal**: COMPLETE (5/5 items, ~100 lines removed)
-- 🔄 **High Priority Duplication**: In progress (1/3 completed, ~34 lines removed)
+- 🔄 **High Priority Duplication**: In progress (2/3 completed, ~58 lines removed)
 - ⏳ **Medium Priority Complexity**: Not started (5 items, ~1 hour estimated)
 - ⏳ **Low Priority Issues**: Not started (4 items, ~2 hours estimated)
 
-**Total Completed**: 6/17 items (~134 lines removed)
-**Total Remaining**: 11 refactoring opportunities (~4 hours estimated effort)
+**Total Completed**: 7/17 items (~158 lines removed)
+**Total Remaining**: 10 refactoring opportunities (~3.75 hours estimated effort)
 
 ---
 

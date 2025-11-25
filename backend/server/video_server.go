@@ -1,6 +1,7 @@
 package server
 
 import (
+	"VideoEditor/backend/video"
 	"fmt"
 	"net/http"
 	"os"
@@ -109,19 +110,5 @@ func (vs *VideoServer) handleThumbnailRequest(w http.ResponseWriter, r *http.Req
 
 // getMimeType returns the MIME type based on file extension
 func getMimeType(ext string) string {
-	mimeTypes := map[string]string{
-		".mp4":  "video/mp4",
-		".avi":  "video/x-msvideo",
-		".mov":  "video/quicktime",
-		".mkv":  "video/x-matroska",
-		".webm": "video/webm",
-		".flv":  "video/x-flv",
-		".wmv":  "video/x-ms-wmv",
-		".m4v":  "video/mp4",
-	}
-
-	if mime, ok := mimeTypes[ext]; ok {
-		return mime
-	}
-	return "video/mp4" // default
+	return video.GetMimeType(ext)
 }

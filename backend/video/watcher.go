@@ -4,7 +4,6 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
-	"strings"
 	"sync"
 
 	"github.com/fsnotify/fsnotify"
@@ -44,11 +43,6 @@ func (w *Watcher) watchFileEvents() {
 		return
 	}
 
-	videoExtensions := map[string]bool{
-		".mp4": true, ".avi": true, ".mov": true, ".mkv": true,
-		".webm": true, ".flv": true, ".wmv": true, ".m4v": true,
-	}
-
 	for {
 		select {
 		case event, ok := <-w.watcher.Events:
@@ -57,8 +51,8 @@ func (w *Watcher) watchFileEvents() {
 			}
 
 			// Check if this is a video file
-			ext := strings.ToLower(filepath.Ext(event.Name))
-			if !videoExtensions[ext] {
+			ext := filepath.Ext(event.Name)
+			if !IsVideoFile(ext) {
 				continue
 			}
 
