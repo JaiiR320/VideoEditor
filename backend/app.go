@@ -40,10 +40,12 @@ func (a *App) Startup(ctx context.Context) {
 	a.initExportManager()
 	a.initVideoCache()
 	a.startVideoServer()
-	a.initFileWatcher()
+	if err := a.initFileWatcher(); err != nil {
+		fmt.Printf("%v\n", err)
+	}
 
 	// Start watching home folder if it's already set
-	if a.config.HomeFolder != "" {
+	if a.config.HomeFolder != "" && a.videoWatcher != nil {
 		a.videoWatcher.StartWatching(a.config.HomeFolder)
 	}
 }
@@ -125,9 +127,8 @@ func (a *App) startVideoServer() {
 }
 
 // initFileWatcher initializes the file system watcher
-func (a *App) initFileWatcher() {
-	var err error
-	a.videoWatcher, err = video.NewWatcher(
+func (a *App) initFileWatcher() error {
+	watcher, err := video.NewWatcher(
 		a.videoCache,
 		func(videos []video.File) {
 			// Emit event to frontend with updated video list
@@ -141,8 +142,11 @@ func (a *App) initFileWatcher() {
 		},
 	)
 	if err != nil {
-		fmt.Printf("Failed to create file watcher: %v\n", err)
+		return fmt.Errorf("failed to create file watcher: %w", err)
 	}
+
+	a.videoWatcher = watcher
+	return nil
 }
 
 // LoadVideoFromPath loads a video file from a given path
@@ -181,7 +185,7 @@ func (a *App) SelectHomeFolder() (string, error) {
 	}
 
 	// Stop watching old folder
-	if a.config.HomeFolder != "" {
+	if a.config.HomeFolder != "" && a.videoWatcher != nil {
 		a.videoWatcher.StopWatching(a.config.HomeFolder)
 	}
 
@@ -200,7 +204,9 @@ func (a *App) SelectHomeFolder() (string, error) {
 	}
 
 	// Start watching new folder
-	a.videoWatcher.StartWatching(folderPath)
+	if a.videoWatcher != nil {
+		a.videoWatcher.StartWatching(folderPath)
+	}
 
 	return folderPath, nil
 }

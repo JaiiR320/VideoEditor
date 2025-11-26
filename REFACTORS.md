@@ -1,7 +1,7 @@
 # REFACTORS
 
 ## High Priority
-- **File watcher errors can crash on startup** (`backend/app.go:37-49,115-134,171-192`): If fsnotify creation fails, Startup still calls `a.videoWatcher.StartWatching`, causing a nil dereference when a home folder exists or is selected. Short-circuit when watcher init fails and surface the error instead of proceeding.
+- _None currently open_
 
 ## Medium Priority
 - **Platform detection uses `GOOS` env var** (`backend/filesystem/operations.go:14,30,52`): The env var is usually unset, so Windows/macOS fall back to Linux commands. Switch to `runtime.GOOS` (or build tags) for reliable opener selection.
