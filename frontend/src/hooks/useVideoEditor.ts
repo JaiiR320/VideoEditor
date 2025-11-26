@@ -97,6 +97,7 @@ export function useVideoEditor(): VideoEditor {
     const newTime = percentage * duration;
 
     videoRef.current.currentTime = newTime;
+    setCurrentTime(newTime); // Update state immediately for smooth visual feedback
   };
 
   // Factory function to create drag handlers with shared logic
@@ -133,6 +134,7 @@ export function useVideoEditor(): VideoEditor {
             break;
           case "playhead":
             videoRef.current.currentTime = newTime;
+            setCurrentTime(newTime); // Update state immediately for smooth visual feedback
             break;
         }
       };
