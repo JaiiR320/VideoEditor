@@ -46,17 +46,30 @@ export function VideoLibraryDrawer({
   }, []);
 
   const handleSelectFolder = useCallback(async () => {
+    setLoading(true);
+
     try {
-      setLoading(true);
-      const folder = await SelectHomeFolder();
+      // Add a timeout to detect if the call hangs
+      const timeoutPromise = new Promise((_, reject) =>
+        setTimeout(
+          () => reject(new Error("SelectHomeFolder timed out after 30s")),
+          30000,
+        ),
+      );
+
+      const folder = (await Promise.race([
+        SelectHomeFolder(),
+        timeoutPromise,
+      ])) as string;
+
       if (folder) {
         setHomeFolder(folder);
-        // Load videos from disk (will populate cache and start watching)
         const videoList = await GetVideosFromHomeFolder();
         setVideos(videoList || []);
       }
     } catch (error) {
-      console.error("Failed to select folder:", error);
+      console.error("❌ Failed to select folder:", error);
+      alert(`Failed to select folder: ${error}`);
     } finally {
       setLoading(false);
     }
@@ -94,7 +107,6 @@ export function VideoLibraryDrawer({
   // Listen for video folder changes from fsnotify
   useEffect(() => {
     const handleVideosUpdated = (updatedVideos: video.File[]) => {
-      console.log("📹 Video folder changed - updating list automatically");
       setVideos(updatedVideos || []);
     };
 

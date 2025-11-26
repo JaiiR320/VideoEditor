@@ -193,9 +193,12 @@ func (a *App) SelectHomeFolder() (string, error) {
 	// Clear caches (now that save succeeded)
 	a.videoCache.Invalidate()
 
-	if err := thumbnail.ClearCache(); err != nil {
-		fmt.Printf("Warning: Failed to clear thumbnail cache: %v\n", err)
-	}
+	// Clear thumbnail cache asynchronously so folder selection isn't blocked
+	go func() {
+		if err := thumbnail.ClearCache(); err != nil {
+			fmt.Printf("Warning: Failed to clear thumbnail cache: %v\n", err)
+		}
+	}()
 
 	// Update watcher (with proper error handling)
 	if a.videoWatcher != nil {

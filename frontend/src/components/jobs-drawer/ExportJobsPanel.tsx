@@ -5,7 +5,8 @@ import {
   DeleteExportJob,
   ClearAllExportJobs,
 } from "../../../wailsjs/go/backend/App";
-import { PlayCircleIcon, FolderIcon, TrashIcon } from "@/components/icons";
+import { PlayCircle, Folder, Trash2 } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { formatTime, formatFileSize, formatDate } from "@/lib/formatters";
 
 interface ExportJobsPanelProps {
@@ -80,14 +81,17 @@ export function ExportJobsPanel({ jobs, onJobsChanged }: ExportJobsPanelProps) {
             </p>
           </div>
           {jobs.length > 0 && (
-            <button
+            <Button
+              type="button"
               onClick={handleClearAll}
-              className="flex items-center gap-1 rounded-md bg-red-600 px-3 py-1.5 text-xs font-medium text-white transition-colors hover:bg-red-700"
+              variant="destructive"
+              size="sm"
+              className="border border-red-900/60 bg-red-900/70 text-red-50 hover:bg-red-800 focus-visible:ring-red-500/40"
               title="Clear all jobs"
             >
-              <TrashIcon className="h-4 w-4" />
+              <Trash2 />
               Clear All
-            </button>
+            </Button>
           )}
         </div>
       </div>
@@ -124,13 +128,16 @@ export function ExportJobsPanel({ jobs, onJobsChanged }: ExportJobsPanelProps) {
                     >
                       {getStatusIcon(job.status)}
                     </span>
-                    <button
+                    <Button
+                      type="button"
                       onClick={() => handleDeleteJob(job.id)}
-                      className="rounded p-1 text-slate-400 transition-colors hover:bg-slate-700 hover:text-red-400"
+                      variant="destructive"
+                      size="icon-sm"
+                      className="border border-red-900/60 bg-red-900/70 text-red-50 hover:bg-red-800 focus-visible:ring-red-500/40"
                       title="Delete job"
                     >
-                      <TrashIcon className="h-4 w-4" />
-                    </button>
+                      <Trash2 className="h-4 w-4" />
+                    </Button>
                   </div>
                 </div>
 
@@ -190,30 +197,36 @@ export function ExportJobsPanel({ jobs, onJobsChanged }: ExportJobsPanelProps) {
                 {/* Action buttons for completed jobs */}
                 {job.status === "completed" && (
                   <div className="mt-2 flex gap-2">
-                    <button
+                    <Button
+                      type="button"
                       onClick={() =>
                         OpenExportedVideo(job.outputPath).catch((err) =>
                           console.error("Failed to open video:", err),
                         )
                       }
-                      className="flex flex-1 items-center justify-center gap-1 rounded-md border border-slate-600 bg-slate-700 px-3 py-2 text-xs font-medium text-white transition-colors hover:bg-slate-600"
+                      variant="secondary"
+                      size="sm"
+                      className="flex-1 border border-blue-900/40 bg-blue-900/60 text-white hover:bg-blue-800"
                       title="Open video"
                     >
-                      <PlayCircleIcon />
+                      <PlayCircle />
                       Open Video
-                    </button>
-                    <button
+                    </Button>
+                    <Button
+                      type="button"
                       onClick={() =>
                         ShowExportInFolder(job.outputPath).catch((err) =>
                           console.error("Failed to show in folder:", err),
                         )
                       }
-                      className="flex flex-1 items-center justify-center gap-1 rounded-md border border-slate-600 bg-slate-700 px-3 py-2 text-xs font-medium text-white transition-colors hover:bg-slate-600"
+                      variant="secondary"
+                      size="sm"
+                      className="flex-1 border border-blue-900/40 bg-blue-900/60 text-white hover:bg-blue-800"
                       title="Open location"
                     >
-                      <FolderIcon className="h-4 w-4" />
+                      <Folder />
                       Show in Folder
-                    </button>
+                    </Button>
                   </div>
                 )}
               </div>
