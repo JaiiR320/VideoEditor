@@ -60,6 +60,15 @@ func (a *App) loadConfig() {
 	cfg, configPath, err := config.Load()
 	if err != nil {
 		fmt.Printf("Failed to load config: %v\n", err)
+		// Best effort: build a default config path if load didn't return one
+		if configPath == "" {
+			if userDir, dirErr := os.UserConfigDir(); dirErr == nil {
+				appConfigDir := filepath.Join(userDir, "VideoEditor")
+				os.MkdirAll(appConfigDir, 0755)
+				configPath = filepath.Join(appConfigDir, "config.json")
+			}
+		}
+		a.configPath = configPath
 		a.config = &config.Config{}
 		return
 	}
@@ -70,6 +79,9 @@ func (a *App) loadConfig() {
 
 // saveConfig saves the config to disk
 func (a *App) saveConfig() error {
+	if a.configPath == "" {
+		return fmt.Errorf("config path not initialized")
+	}
 	// Sync export jobs to config before saving
 	if a.exportManager != nil {
 		a.config.ExportJobs = a.exportManager.GetJobsMap()
@@ -216,7 +228,9 @@ func (a *App) SelectExportFolder() (string, error) {
 	if folderPath != "" {
 		// Save to config
 		a.config.ExportFolder = folderPath
-		a.saveConfig()
+		if err := a.saveConfig(); err != nil {
+			return "", fmt.Errorf("failed to save config: %w", err)
+		}
 	}
 
 	return folderPath, nil

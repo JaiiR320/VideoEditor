@@ -1,7 +1,6 @@
 # REFACTORS
 
 ## High Priority
-- **Config persistence can fail silently after a load error** (`backend/app.go:58-79,176-220`): When config load fails, `configPath` stays empty and saves are still attempted (errors often ignored), so preferences/jobs can be dropped. Ensure `configPath` is set even on load errors and propagate/log save failures at each setter.
 - **File watcher errors can crash on startup** (`backend/app.go:37-49,115-134,171-192`): If fsnotify creation fails, Startup still calls `a.videoWatcher.StartWatching`, causing a nil dereference when a home folder exists or is selected. Short-circuit when watcher init fails and surface the error instead of proceeding.
 
 ## Medium Priority
