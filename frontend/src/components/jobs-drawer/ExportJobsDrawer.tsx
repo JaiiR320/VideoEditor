@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { Drawer, DrawerContent } from "@/components/ui/drawer";
 import { ExportJobsPanel } from "./ExportJobsPanel";
 import { GetExportJobs } from "wailsjs/go/backend/App";
-import { EventsOn, EventsOff } from "wailsjs/runtime/runtime";
+import { EventsOn } from "wailsjs/runtime/runtime";
 import { config } from "wailsjs/go/models";
 
 interface ExportJobsDrawerProps {
