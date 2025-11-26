@@ -46,7 +46,7 @@ export function Timeline({ fileName, videoEditor }: TimelineProps) {
               />
               {/* Start marker */}
               <div
-                className="absolute z-10 cursor-ew-resize rounded bg-emerald-500 transition-colors hover:bg-emerald-400"
+                className="absolute z-10 cursor-ew-resize rounded bg-green-500 transition-colors hover:bg-green-400"
                 style={{
                   left: `${(videoEditor.startTime / videoEditor.duration) * 100}%`,
                   width: "8px",
@@ -58,7 +58,7 @@ export function Timeline({ fileName, videoEditor }: TimelineProps) {
               />
               {/* End marker */}
               <div
-                className="absolute z-10 cursor-ew-resize rounded bg-amber-500 transition-colors hover:bg-amber-400"
+                className="absolute z-10 cursor-ew-resize rounded bg-red-500 transition-colors hover:bg-red-400"
                 style={{
                   left: `${(videoEditor.endTime / videoEditor.duration) * 100}%`,
                   width: "8px",

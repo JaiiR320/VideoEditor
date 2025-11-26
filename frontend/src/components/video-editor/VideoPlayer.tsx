@@ -68,7 +68,7 @@ export function VideoPlayer({
         <button
           type="button"
           onClick={videoEditor.handleSetStartTime}
-          className="border-border text-foreground flex h-10 items-center justify-center gap-2 rounded-full border bg-emerald-600 px-4 transition-colors hover:bg-emerald-500"
+          className="border-border text-foreground flex h-10 items-center justify-center gap-2 rounded-full border bg-green-600 px-4 transition-colors hover:bg-green-500"
         >
           <Scissors className="h-4 w-4" />
           <span className="text-sm font-medium">Set Start</span>
@@ -76,7 +76,7 @@ export function VideoPlayer({
         <button
           type="button"
           onClick={videoEditor.handleSetEndTime}
-          className="border-border text-foreground flex h-10 items-center justify-center gap-2 rounded-full border bg-amber-600 px-4 transition-colors hover:bg-amber-500"
+          className="border-border text-foreground flex h-10 items-center justify-center gap-2 rounded-full border bg-red-600 px-4 transition-colors hover:bg-red-500"
         >
           <Scissors className="h-4 w-4" />
           <span className="text-sm font-medium">Set End</span>
@@ -85,7 +85,7 @@ export function VideoPlayer({
         <button
           type="button"
           onClick={onExport}
-          className="border-border bg-primary text-primary-foreground hover:bg-primary/90 flex h-10 items-center justify-center gap-2 rounded-full border px-5 transition-colors"
+          className="border-border flex h-10 items-center justify-center gap-2 rounded-full border bg-blue-600 px-5 text-white transition-colors hover:bg-blue-500"
         >
           <Download className="h-4 w-4" />
           <span className="text-sm font-medium">Export</span>
