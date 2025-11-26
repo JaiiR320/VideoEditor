@@ -56,10 +56,10 @@ export function VideoEditorWorkspace() {
 
   if (!currentVideo) {
     return (
-      <div className="flex-1 flex items-center justify-center text-slate-400">
+      <div className="text-muted-foreground flex flex-1 items-center justify-center">
         <div className="text-center">
           <p className="text-lg">No video loaded</p>
-          <p className="text-sm mt-2">Select a video from the sidebar</p>
+          <p className="mt-2 text-sm">Select a video from the sidebar</p>
         </div>
       </div>
     );
@@ -67,7 +67,7 @@ export function VideoEditorWorkspace() {
 
   return (
     <>
-      <div className="flex-1 flex flex-col">
+      <div className="flex flex-1 flex-col">
         <VideoPlayer
           video={currentVideo}
           onExport={() => setShowExportDialog(true)}

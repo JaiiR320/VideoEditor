@@ -120,7 +120,7 @@ export function VideoLibraryDrawer({
 
   return (
     <Drawer direction="left" open={open} onOpenChange={onOpenChange}>
-      <DrawerContent className="h-full w-[400px] border-r border-slate-700 bg-slate-800">
+      <DrawerContent className="border-border bg-card/95 h-full w-[400px] border-r backdrop-blur">
         <VideoList
           videos={videos}
           onVideoSelect={handleLoadVideo}

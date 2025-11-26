@@ -62,7 +62,7 @@ export function ExportDialog({
     () =>
       preset === "custom" &&
       (!targetSize || Number.isNaN(targetSizeNumber) || targetSizeNumber <= 0),
-    [preset, targetSize, targetSizeNumber]
+    [preset, targetSize, targetSizeNumber],
   );
 
   const effectiveExportName = exportName || defaultExportName;
@@ -169,10 +169,12 @@ export function ExportDialog({
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogContent className="border-slate-700 bg-slate-800 text-white sm:max-w-[500px]">
+      <DialogContent className="border-border bg-card text-foreground sm:max-w-[500px]">
         <DialogHeader>
-          <DialogTitle className="text-white">Export Video Clip</DialogTitle>
-          <DialogDescription className="text-slate-400">
+          <DialogTitle className="text-foreground">
+            Export Video Clip
+          </DialogTitle>
+          <DialogDescription className="text-muted-foreground">
             Configure export settings for your clip (
             {formatTime(endTime - startTime)} duration)
           </DialogDescription>
@@ -193,7 +195,7 @@ export function ExportDialog({
               <button
                 type="button"
                 onClick={handleSelectExportPath}
-                className="rounded-md border border-slate-600 bg-slate-700 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-slate-600"
+                className="border-border bg-secondary text-foreground hover:bg-secondary/80 rounded-md border px-4 py-2 text-sm font-medium transition-colors"
               >
                 Browse
               </button>
@@ -211,7 +213,7 @@ export function ExportDialog({
                 placeholder={defaultExportName || "clip_name"}
                 className="flex-1"
               />
-              <span className="text-sm text-slate-400">.mp4</span>
+              <span className="text-muted-foreground text-sm">.mp4</span>
             </div>
           </div>
 
@@ -226,8 +228,8 @@ export function ExportDialog({
                   onClick={() => handlePresetChange(p.id)}
                   className={`w-full rounded-md px-3 py-2 text-sm font-medium transition-colors ${
                     preset === p.id
-                      ? "bg-blue-600 text-white hover:bg-blue-500"
-                      : "border border-slate-600 bg-slate-700 text-white hover:bg-slate-600"
+                      ? "border-primary/40 bg-primary text-primary-foreground hover:bg-primary/90 border shadow-sm"
+                      : "border-border bg-secondary text-foreground hover:bg-secondary/80 border"
                   }`}
                 >
                   {p.label}
@@ -241,7 +243,7 @@ export function ExportDialog({
             <Label htmlFor="target-size">
               Target File Size (MB)
               {preset !== "custom" && (
-                <span className="ml-2 text-xs text-slate-400">
+                <span className="text-muted-foreground ml-2 text-xs">
                   (set by preset)
                 </span>
               )}
@@ -257,29 +259,29 @@ export function ExportDialog({
               className="[&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
             />
             {customSizeInvalid && (
-              <p className="text-xs text-red-400">
+              <p className="text-destructive text-xs">
                 Enter a custom size greater than 0.
               </p>
             )}
           </div>
 
           {/* Clip Info */}
-          <div className="space-y-1 rounded bg-slate-900 p-3 text-sm">
+          <div className="border-border bg-background space-y-1 rounded border p-3 text-sm">
             <div className="flex justify-between">
-              <span className="text-slate-400">Start Time:</span>
-              <span className="font-medium text-white">
+              <span className="text-muted-foreground">Start Time:</span>
+              <span className="text-foreground font-medium">
                 {formatTime(startTime)}
               </span>
             </div>
             <div className="flex justify-between">
-              <span className="text-slate-400">End Time:</span>
-              <span className="font-medium text-white">
+              <span className="text-muted-foreground">End Time:</span>
+              <span className="text-foreground font-medium">
                 {formatTime(endTime)}
               </span>
             </div>
             <div className="flex justify-between">
-              <span className="text-slate-400">Duration:</span>
-              <span className="font-medium text-white">
+              <span className="text-muted-foreground">Duration:</span>
+              <span className="text-foreground font-medium">
                 {formatTime(endTime - startTime)}
               </span>
             </div>
@@ -290,7 +292,7 @@ export function ExportDialog({
           <button
             type="button"
             onClick={() => handleOpenChange(false)}
-            className="rounded-md border border-slate-600 bg-slate-700 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-slate-600"
+            className="border-border bg-secondary text-foreground hover:bg-secondary/80 rounded-md border px-4 py-2 text-sm font-medium transition-colors"
           >
             Cancel
           </button>
@@ -298,7 +300,7 @@ export function ExportDialog({
             type="button"
             onClick={handleExport}
             disabled={(!exportPath && !homeFolder) || customSizeInvalid}
-            className="rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-blue-500 disabled:cursor-not-allowed disabled:bg-slate-700 disabled:opacity-50"
+            className="bg-primary text-primary-foreground hover:bg-primary/90 disabled:bg-muted disabled:text-muted-foreground rounded-md px-4 py-2 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-70"
           >
             Export
           </button>

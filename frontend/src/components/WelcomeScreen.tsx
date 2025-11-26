@@ -24,13 +24,13 @@ export function WelcomeScreen({ onComplete }: WelcomeScreenProps) {
     }
   };
   return (
-    <div className="flex items-center justify-center h-full bg-slate-900">
-      <div className="text-center space-y-6 max-w-md p-8">
+    <div className="bg-background flex h-full items-center justify-center">
+      <div className="border-border bg-card max-w-md space-y-6 rounded-xl border p-8 text-center shadow-lg">
         <div className="space-y-2">
-          <h1 className="text-4xl font-bold text-white">
+          <h1 className="text-foreground text-4xl font-bold">
             Welcome to Video Clip Editor
           </h1>
-          <p className="text-slate-400 text-lg">
+          <p className="text-muted-foreground text-lg">
             Get started by selecting a folder containing your video files
           </p>
         </div>
@@ -40,14 +40,14 @@ export function WelcomeScreen({ onComplete }: WelcomeScreenProps) {
             onClick={handleSelectFolder}
             disabled={loading}
             size="lg"
-            className="text-lg px-8"
+            className="px-8 text-lg"
           >
-            <FolderIcon className="w-5 h-5 mr-2" />
+            <FolderIcon className="mr-2 h-5 w-5" />
             Select Home Folder
           </Button>
         </div>
 
-        <div className="pt-6 space-y-3 text-sm text-slate-500">
+        <div className="text-muted-foreground space-y-3 pt-6 text-sm">
           <p>
             💡 This folder will be used to browse and select videos for editing
           </p>

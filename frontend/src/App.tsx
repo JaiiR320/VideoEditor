@@ -47,19 +47,19 @@ function AppContent() {
   // Show welcome screen if no home folder is set
   if (!homeFolder) {
     return (
-      <div className="w-full h-screen bg-slate-900 text-white flex flex-col">
+      <div className="bg-background text-foreground flex h-screen w-full flex-col">
         <WelcomeScreen onComplete={handleWelcomeComplete} />
       </div>
     );
   }
 
   return (
-    <div className="w-full h-screen bg-slate-900 text-white flex flex-col">
+    <div className="bg-background text-foreground flex h-screen w-full flex-col">
       <Header
         videoDrawerTrigger={
           <button
             onClick={() => setVideoListOpen(true)}
-            className="p-2 bg-slate-700 hover:bg-slate-600 rounded-lg transition-colors"
+            className="border-border bg-secondary text-foreground hover:bg-secondary/80 rounded-lg border px-3 py-2 shadow-sm transition-colors"
           >
             <FolderIcon />
           </button>
@@ -67,7 +67,7 @@ function AppContent() {
         exportJobsDrawerTrigger={
           <button
             onClick={() => setExportJobsOpen(true)}
-            className="p-2 bg-slate-700 hover:bg-slate-600 rounded-lg transition-colors"
+            className="border-border bg-secondary text-foreground hover:bg-secondary/80 rounded-lg border px-3 py-2 shadow-sm transition-colors"
           >
             <ClipboardIcon />
           </button>
@@ -86,7 +86,7 @@ function AppContent() {
       />
 
       <div className="flex flex-1 overflow-hidden">
-        <div className="flex-1 flex flex-col bg-slate-900">
+        <div className="bg-background flex flex-1 flex-col">
           <VideoEditorWorkspace />
         </div>
       </div>

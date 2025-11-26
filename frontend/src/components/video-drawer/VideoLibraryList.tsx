@@ -20,16 +20,16 @@ export function VideoList({
   loading,
 }: VideoListProps) {
   return (
-    <div className="flex flex-col h-full">
-      <div className="p-4 border-b border-slate-700 space-y-3">
+    <div className="flex h-full flex-col">
+      <div className="border-border bg-card space-y-3 border-b p-4">
         <div>
-          <h2 className="text-lg font-semibold text-white">Videos</h2>
-          <p className="text-sm text-slate-400">{videos.length} files</p>
+          <h2 className="text-foreground text-lg font-semibold">Videos</h2>
+          <p className="text-muted-foreground text-sm">{videos.length} files</p>
         </div>
         <div className="space-y-2">
-          <div className="text-xs text-slate-400">
+          <div className="text-muted-foreground text-xs">
             {homeFolder ? (
-              <span className="truncate block">Folder: {homeFolder}</span>
+              <span className="block truncate">Folder: {homeFolder}</span>
             ) : (
               <span>No home folder selected</span>
             )}
@@ -38,7 +38,7 @@ export function VideoList({
             <button
               onClick={onSelectFolder}
               disabled={loading}
-              className="flex-1 px-4 py-2 rounded-md text-sm font-medium bg-slate-700 text-white hover:bg-slate-600 disabled:opacity-50 disabled:cursor-not-allowed transition-colors border border-slate-600"
+              className="border-border bg-secondary text-foreground hover:bg-secondary/80 flex-1 rounded-md border px-4 py-2 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50"
             >
               {homeFolder ? "Change Folder" : "Select Home Folder"}
             </button>
@@ -46,10 +46,10 @@ export function VideoList({
               <button
                 onClick={onOpenFolder}
                 disabled={loading}
-                className="px-3 py-2 rounded-md text-sm font-medium bg-slate-700 text-white hover:bg-slate-600 disabled:opacity-50 disabled:cursor-not-allowed transition-colors border border-slate-600"
+                className="border-border bg-secondary text-foreground hover:bg-secondary/80 rounded-md border px-3 py-2 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50"
                 title="Open folder in file manager"
               >
-                <FolderOpen className="w-4 h-4" />
+                <FolderOpen className="h-4 w-4" />
               </button>
             )}
           </div>
@@ -57,28 +57,30 @@ export function VideoList({
       </div>
       <div className="flex-1 overflow-y-auto">
         {videos.length === 0 ? (
-          <div className="p-4 text-center text-slate-400">No videos found</div>
+          <div className="text-muted-foreground p-4 text-center">
+            No videos found
+          </div>
         ) : (
-          <div className="divide-y divide-slate-700">
+          <div className="divide-border divide-y">
             {videos.map((video) => (
               <button
                 key={video.path}
                 onClick={() => onVideoSelect(video.path)}
-                className="w-full p-3 text-left hover:bg-slate-700 transition-colors flex items-center gap-3"
+                className="bg-card hover:bg-secondary/60 flex w-full items-center gap-3 p-3 text-left transition-colors"
               >
-                <div className="shrink-0 w-24 h-16 bg-slate-900 rounded overflow-hidden">
+                <div className="border-border bg-background h-16 w-24 shrink-0 overflow-hidden rounded border">
                   <img
                     src={`http://127.0.0.1:9876/thumbnail/?path=${encodeURIComponent(video.path)}`}
                     alt={video.name}
-                    className="w-full h-full object-cover"
+                    className="h-full w-full object-cover"
                     loading="lazy"
                   />
                 </div>
-                <div className="flex-1 min-w-0">
-                  <div className="font-medium truncate text-white">
+                <div className="min-w-0 flex-1">
+                  <div className="text-foreground truncate font-medium">
                     {video.name}
                   </div>
-                  <div className="text-sm text-slate-400 mt-1">
+                  <div className="text-muted-foreground mt-1 text-sm">
                     {formatFileSize(video.size)}
                   </div>
                 </div>

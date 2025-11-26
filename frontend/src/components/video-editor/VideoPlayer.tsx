@@ -36,59 +36,59 @@ export function VideoPlayer({
       </div>
 
       {/* Video Player Controls */}
-      <div className="flex items-center justify-center gap-2 bg-slate-900/50 p-3">
+      <div className="border-border bg-card/80 flex items-center justify-center gap-2 border-t p-3 backdrop-blur">
         <button
           type="button"
           onClick={videoEditor.handleSkipBackward}
-          className="flex h-10 w-10 items-center justify-center rounded-full bg-slate-700 transition-colors hover:bg-slate-600"
+          className="border-border bg-secondary hover:bg-secondary/80 flex h-10 w-10 items-center justify-center rounded-full border transition-colors"
           title="Skip backward 10 seconds"
         >
-          <SkipBack className="h-5 w-5 text-white" />
+          <SkipBack className="text-foreground h-5 w-5" />
         </button>
         <button
           type="button"
           onClick={videoEditor.handlePlayPause}
-          className="flex h-10 w-10 items-center justify-center rounded-full bg-slate-700 transition-colors hover:bg-slate-600"
+          className="border-border bg-primary text-primary-foreground hover:bg-primary/90 flex h-10 w-10 items-center justify-center rounded-full border transition-colors"
         >
           {videoEditor.isPlaying ? (
-            <Pause className="h-5 w-5 text-white" />
+            <Pause className="h-5 w-5" />
           ) : (
-            <Play className="ml-0.5 h-5 w-5 text-white" />
+            <Play className="ml-0.5 h-5 w-5" />
           )}
         </button>
         <button
           type="button"
           onClick={videoEditor.handleSkipForward}
-          className="flex h-10 w-10 items-center justify-center rounded-full bg-slate-700 transition-colors hover:bg-slate-600"
+          className="border-border bg-secondary hover:bg-secondary/80 flex h-10 w-10 items-center justify-center rounded-full border transition-colors"
           title="Skip forward 10 seconds"
         >
-          <SkipForward className="h-5 w-5 text-white" />
+          <SkipForward className="text-foreground h-5 w-5" />
         </button>
-        <div className="mx-2 h-6 w-px bg-slate-600" />
+        <div className="bg-border mx-2 h-6 w-px" />
         <button
           type="button"
           onClick={videoEditor.handleSetStartTime}
-          className="flex h-10 items-center justify-center gap-2 rounded-full bg-green-600 px-4 transition-colors hover:bg-green-500"
+          className="border-border text-foreground flex h-10 items-center justify-center gap-2 rounded-full border bg-emerald-600 px-4 transition-colors hover:bg-emerald-500"
         >
-          <Scissors className="h-4 w-4 text-white" />
-          <span className="text-sm font-medium text-white">Set Start</span>
+          <Scissors className="h-4 w-4" />
+          <span className="text-sm font-medium">Set Start</span>
         </button>
         <button
           type="button"
           onClick={videoEditor.handleSetEndTime}
-          className="flex h-10 items-center justify-center gap-2 rounded-full bg-orange-600 px-4 transition-colors hover:bg-orange-500"
+          className="border-border text-foreground flex h-10 items-center justify-center gap-2 rounded-full border bg-amber-600 px-4 transition-colors hover:bg-amber-500"
         >
-          <Scissors className="h-4 w-4 text-white" />
-          <span className="text-sm font-medium text-white">Set End</span>
+          <Scissors className="h-4 w-4" />
+          <span className="text-sm font-medium">Set End</span>
         </button>
-        <div className="mx-2 h-6 w-px bg-slate-600" />
+        <div className="bg-border mx-2 h-6 w-px" />
         <button
           type="button"
           onClick={onExport}
-          className="flex h-10 items-center justify-center gap-2 rounded-full bg-blue-600 px-5 transition-colors hover:bg-blue-500"
+          className="border-border bg-primary text-primary-foreground hover:bg-primary/90 flex h-10 items-center justify-center gap-2 rounded-full border px-5 transition-colors"
         >
-          <Download className="h-4 w-4 text-white" />
-          <span className="text-sm font-medium text-white">Export</span>
+          <Download className="h-4 w-4" />
+          <span className="text-sm font-medium">Export</span>
         </button>
       </div>
     </div>

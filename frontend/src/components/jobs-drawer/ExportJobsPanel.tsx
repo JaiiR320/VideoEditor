@@ -1,3 +1,4 @@
+import { useMemo } from "react";
 import { config } from "../../../wailsjs/go/models";
 import {
   OpenExportedVideo,
@@ -26,7 +27,7 @@ export function ExportJobsPanel({ jobs, onJobsChanged }: ExportJobsPanelProps) {
       case "pending":
         return "text-yellow-400";
       default:
-        return "text-slate-400";
+        return "text-muted-foreground";
     }
   };
 
@@ -64,19 +65,23 @@ export function ExportJobsPanel({ jobs, onJobsChanged }: ExportJobsPanelProps) {
   };
 
   // Sort jobs by creation time (newest first)
-  const sortedJobs = [...jobs].sort((a, b) => {
-    const timeA = new Date(a.createdAt).getTime();
-    const timeB = new Date(b.createdAt).getTime();
-    return timeB - timeA;
-  });
+  const sortedJobs = useMemo(() => {
+    return [...jobs].sort((a, b) => {
+      const timeA = new Date(a.createdAt).getTime();
+      const timeB = new Date(b.createdAt).getTime();
+      return timeB - timeA;
+    });
+  }, [jobs]);
 
   return (
     <div className="flex h-full flex-col">
-      <div className="border-b border-slate-700 p-4">
+      <div className="border-border bg-card border-b p-4">
         <div className="flex items-start justify-between gap-2">
           <div>
-            <h2 className="text-lg font-semibold text-white">Export Jobs</h2>
-            <p className="mt-1 text-xs text-slate-400">
+            <h2 className="text-foreground text-lg font-semibold">
+              Export Jobs
+            </h2>
+            <p className="text-muted-foreground mt-1 text-xs">
               {jobs.length} {jobs.length === 1 ? "job" : "jobs"}
             </p>
           </div>
@@ -86,7 +91,7 @@ export function ExportJobsPanel({ jobs, onJobsChanged }: ExportJobsPanelProps) {
               onClick={handleClearAll}
               variant="destructive"
               size="sm"
-              className="border border-red-900/60 bg-red-900/70 text-red-50 hover:bg-red-800 focus-visible:ring-red-500/40"
+              className="border-destructive/50 bg-destructive/80 text-destructive-foreground hover:bg-destructive focus-visible:ring-destructive/30 border"
               title="Clear all jobs"
             >
               <Trash2 />
@@ -98,7 +103,7 @@ export function ExportJobsPanel({ jobs, onJobsChanged }: ExportJobsPanelProps) {
 
       <div className="flex-1 overflow-y-auto">
         {jobs.length === 0 ? (
-          <div className="flex h-full items-center justify-center text-slate-400">
+          <div className="text-muted-foreground flex h-full items-center justify-center">
             <div className="p-4 text-center">
               <p className="text-sm">No export jobs yet</p>
               <p className="mt-2 text-xs">Export a clip to see it here</p>
@@ -109,15 +114,15 @@ export function ExportJobsPanel({ jobs, onJobsChanged }: ExportJobsPanelProps) {
             {sortedJobs.map((job) => (
               <div
                 key={job.id}
-                className="space-y-2 rounded-lg border border-slate-700 bg-slate-900 p-3"
+                className="border-border bg-card/80 space-y-2 rounded-lg border p-3 shadow-sm"
               >
                 {/* Header */}
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0 flex-1">
-                    <h3 className="truncate text-sm font-medium text-white">
+                    <h3 className="text-foreground truncate text-sm font-medium">
                       {job.fileName}
                     </h3>
-                    <p className="truncate text-xs text-slate-400">
+                    <p className="text-muted-foreground truncate text-xs">
                       {job.outputPath}
                     </p>
                   </div>
@@ -133,7 +138,7 @@ export function ExportJobsPanel({ jobs, onJobsChanged }: ExportJobsPanelProps) {
                       onClick={() => handleDeleteJob(job.id)}
                       variant="destructive"
                       size="icon-sm"
-                      className="border border-red-900/60 bg-red-900/70 text-red-50 hover:bg-red-800 focus-visible:ring-red-500/40"
+                      className="border-destructive/50 bg-destructive/80 text-destructive-foreground hover:bg-destructive focus-visible:ring-destructive/30 border"
                       title="Delete job"
                     >
                       <Trash2 className="h-4 w-4" />
@@ -144,7 +149,7 @@ export function ExportJobsPanel({ jobs, onJobsChanged }: ExportJobsPanelProps) {
                 {/* Job details */}
                 <div className="space-y-1 text-xs">
                   <div className="flex justify-between">
-                    <span className="text-slate-400">Status:</span>
+                    <span className="text-muted-foreground">Status:</span>
                     <span
                       className={`font-medium ${getStatusColor(job.status)}`}
                     >
@@ -153,43 +158,45 @@ export function ExportJobsPanel({ jobs, onJobsChanged }: ExportJobsPanelProps) {
                   </div>
 
                   <div className="flex justify-between">
-                    <span className="text-slate-400">Duration:</span>
-                    <span className="text-white">
+                    <span className="text-muted-foreground">Duration:</span>
+                    <span className="text-foreground">
                       {formatTime(job.endTime - job.startTime)}
                     </span>
                   </div>
 
                   <div className="flex justify-between">
-                    <span className="text-slate-400">Target Size:</span>
-                    <span className="text-white">{job.targetSize} MB</span>
+                    <span className="text-muted-foreground">Target Size:</span>
+                    <span className="text-foreground">{job.targetSize} MB</span>
                   </div>
 
                   {job.status === "completed" && job.actualSize && (
                     <div className="flex justify-between">
-                      <span className="text-slate-400">Actual Size:</span>
-                      <span className="text-white">
+                      <span className="text-muted-foreground">
+                        Actual Size:
+                      </span>
+                      <span className="text-foreground">
                         {formatFileSize(job.actualSize)}
                       </span>
                     </div>
                   )}
 
                   <div className="flex justify-between">
-                    <span className="text-slate-400">Clip Range:</span>
-                    <span className="text-xs text-white">
+                    <span className="text-muted-foreground">Clip Range:</span>
+                    <span className="text-foreground text-xs">
                       {formatTime(job.startTime)} - {formatTime(job.endTime)}
                     </span>
                   </div>
 
                   <div className="flex justify-between">
-                    <span className="text-slate-400">Created:</span>
-                    <span className="text-xs text-white">
+                    <span className="text-muted-foreground">Created:</span>
+                    <span className="text-foreground text-xs">
                       {formatDate(job.createdAt)}
                     </span>
                   </div>
 
                   {job.errorMsg && (
-                    <div className="mt-2 rounded border border-red-700/50 bg-red-900/20 p-2">
-                      <p className="text-xs text-red-400">{job.errorMsg}</p>
+                    <div className="border-destructive/40 bg-destructive/10 mt-2 rounded border p-2">
+                      <p className="text-destructive text-xs">{job.errorMsg}</p>
                     </div>
                   )}
                 </div>
@@ -206,7 +213,7 @@ export function ExportJobsPanel({ jobs, onJobsChanged }: ExportJobsPanelProps) {
                       }
                       variant="secondary"
                       size="sm"
-                      className="flex-1 border border-blue-900/40 bg-blue-900/60 text-white hover:bg-blue-800"
+                      className="border-border bg-secondary text-foreground hover:bg-secondary/80 flex-1 border"
                       title="Open video"
                     >
                       <PlayCircle />
@@ -221,7 +228,7 @@ export function ExportJobsPanel({ jobs, onJobsChanged }: ExportJobsPanelProps) {
                       }
                       variant="secondary"
                       size="sm"
-                      className="flex-1 border border-blue-900/40 bg-blue-900/60 text-white hover:bg-blue-800"
+                      className="border-border bg-secondary text-foreground hover:bg-secondary/80 flex-1 border"
                       title="Open location"
                     >
                       <Folder />

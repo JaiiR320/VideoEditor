@@ -12,21 +12,21 @@ export function Timeline({ fileName, videoEditor }: TimelineProps) {
   }
 
   return (
-    <div className="p-4 bg-slate-800 border-t border-slate-700 space-y-4">
-      <div className="text-lg font-medium">{fileName}</div>
+    <div className="border-border bg-card space-y-4 border-t p-4">
+      <div className="text-foreground text-lg font-medium">{fileName}</div>
 
       {/* Timeline visualization */}
       <div className="space-y-3">
-        <div className="relative h-16 bg-slate-900 rounded">
+        <div className="bg-background relative h-16 rounded">
           {/* Timeline track */}
           <div
-            className="timeline-track absolute inset-0 flex items-center px-2 cursor-pointer"
+            className="timeline-track absolute inset-0 flex cursor-pointer items-center px-2"
             onClick={videoEditor.handleTimelineClick}
           >
-            <div className="relative w-full h-3 bg-slate-700 rounded">
+            <div className="bg-secondary/70 relative h-3 w-full rounded">
               {/* Selected region */}
               <div
-                className="absolute h-full bg-blue-500/50 rounded"
+                className="bg-primary/40 absolute h-full rounded"
                 style={{
                   left: `${(videoEditor.startTime / videoEditor.duration) * 100}%`,
                   width: `${((videoEditor.endTime - videoEditor.startTime) / videoEditor.duration) * 100}%`,
@@ -34,7 +34,7 @@ export function Timeline({ fileName, videoEditor }: TimelineProps) {
               />
               {/* Current time indicator */}
               <div
-                className="absolute bg-white rounded cursor-ew-resize hover:bg-gray-200 transition-colors z-20"
+                className="bg-foreground hover:bg-muted-foreground absolute z-20 cursor-ew-resize rounded transition-colors"
                 style={{
                   left: `${(videoEditor.currentTime / videoEditor.duration) * 100}%`,
                   width: "3px",
@@ -46,7 +46,7 @@ export function Timeline({ fileName, videoEditor }: TimelineProps) {
               />
               {/* Start marker */}
               <div
-                className="absolute bg-green-500 rounded cursor-ew-resize hover:bg-green-400 transition-colors z-10"
+                className="absolute z-10 cursor-ew-resize rounded bg-emerald-500 transition-colors hover:bg-emerald-400"
                 style={{
                   left: `${(videoEditor.startTime / videoEditor.duration) * 100}%`,
                   width: "8px",
@@ -58,7 +58,7 @@ export function Timeline({ fileName, videoEditor }: TimelineProps) {
               />
               {/* End marker */}
               <div
-                className="absolute bg-orange-500 rounded cursor-ew-resize hover:bg-orange-400 transition-colors z-10"
+                className="absolute z-10 cursor-ew-resize rounded bg-amber-500 transition-colors hover:bg-amber-400"
                 style={{
                   left: `${(videoEditor.endTime / videoEditor.duration) * 100}%`,
                   width: "8px",
@@ -75,13 +75,13 @@ export function Timeline({ fileName, videoEditor }: TimelineProps) {
         {/* Time display */}
         <div className="flex items-center justify-between text-sm">
           <div className="flex items-center gap-4">
-            <span className="text-slate-400">
+            <span className="text-muted-foreground">
               Current: {formatTime(videoEditor.currentTime)}
             </span>
-            <span className="text-slate-400">
+            <span className="text-muted-foreground">
               Duration: {formatTime(videoEditor.duration)}
             </span>
-            <span className="text-blue-400 font-medium">
+            <span className="text-primary font-medium">
               Clip: {formatTime(videoEditor.endTime - videoEditor.startTime)}
             </span>
           </div>
