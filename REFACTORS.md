@@ -6,8 +6,6 @@
 
 ## Medium Priority
 
-- **Video server never shuts down** (`backend/server/video_server.go:27-44`, `backend/app.go:51-56`): HTTP server goroutine is never stopped, leaving the port bound after app exit. Add a `Stop` method that calls `Shutdown`/`Close` and invoke it from `App.Shutdown`.
-- **Export event subscriptions are torn down globally** (`frontend/src/components/jobs-drawer/ExportJobsDrawer.tsx:75-82`): Using `EventsOff` without the subscription handle removes all listeners, potentially breaking other subscribers; the per-subscription cleanup from `EventsOn` is ignored. Capture and call the returned cleanup functions instead.
 - **Cache returns internal slice** (`backend/video/cache.go:37-52`): `Get` exposes the shared slice without copying, so callers can mutate cached data outside locks. Return a copy before releasing the read lock or document the slice as read-only.
 - **Current file set before existence check** (`backend/app.go:136-145`): `currentFilePath` is set prior to a failed stat, so the video server may point at an invalid path after a failed load. Assign only after validation succeeds.
 

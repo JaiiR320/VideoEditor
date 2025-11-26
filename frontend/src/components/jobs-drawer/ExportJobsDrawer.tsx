@@ -72,19 +72,19 @@ export function ExportJobsDrawer({
       );
     };
 
-    EventsOn("export:progress", handleStatusUpdate);
-    EventsOn("export:complete", handleComplete);
+    const offProgress = EventsOn("export:progress", handleStatusUpdate);
+    const offComplete = EventsOn("export:complete", handleComplete);
 
     // Cleanup event listeners on unmount
     return () => {
-      EventsOff("export:progress");
-      EventsOff("export:complete");
+      offProgress();
+      offComplete();
     };
   }, []);
 
   return (
     <Drawer direction="right" open={open} onOpenChange={onOpenChange}>
-      <DrawerContent className="h-full w-[400px] ml-auto bg-slate-800 border-l border-slate-700">
+      <DrawerContent className="ml-auto h-full w-[400px] border-l border-slate-700 bg-slate-800">
         <ExportJobsPanel jobs={exportJobs} />
       </DrawerContent>
     </Drawer>
