@@ -7,9 +7,9 @@ import {
   GetVideosFromHomeFolder,
   LoadVideoFromPath,
   OpenHomeFolder,
-} from "../../../wailsjs/go/backend/App";
-import { EventsOn } from "../../../wailsjs/runtime/runtime";
-import { video } from "../../../wailsjs/go/models";
+} from "wailsjs/go/backend/App";
+import { EventsOn } from "wailsjs/runtime/runtime";
+import { video } from "wailsjs/go/models";
 import type { Video } from "@/types/video";
 
 interface VideoLibraryDrawerProps {
@@ -113,7 +113,7 @@ export function VideoLibraryDrawer({
 
   return (
     <Drawer direction="left" open={open} onOpenChange={onOpenChange}>
-      <DrawerContent className="h-full w-[400px] bg-slate-800 border-r border-slate-700">
+      <DrawerContent className="h-full w-[400px] border-r border-slate-700 bg-slate-800">
         <VideoList
           videos={memoizedVideos}
           onVideoSelect={handleLoadVideo}

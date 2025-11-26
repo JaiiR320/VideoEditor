@@ -16,7 +16,7 @@ import {
   SaveExportPreferences,
   GetExportFolder,
   GetHomeFolder,
-} from "../../../wailsjs/go/backend/App";
+} from "wailsjs/go/backend/App";
 import { formatTime } from "@/lib/formatters";
 
 // Export preset configuration

@@ -1,20 +1,10 @@
 # REFACTORS
 
-## High Priority
-
-- _None currently open_
-
-## Medium Priority
-
-- **Cache returns internal slice** (`backend/video/cache.go:37-52`): `Get` exposes the shared slice without copying, so callers can mutate cached data outside locks. Return a copy before releasing the read lock or document the slice as read-only.
-- **Current file set before existence check** (`backend/app.go:136-145`): `currentFilePath` is set prior to a failed stat, so the video server may point at an invalid path after a failed load. Assign only after validation succeeds.
-
 ## Low Priority
 
 - **Timeline drag relies on `event.target` and lacks unmount cleanup** (`frontend/src/hooks/useVideoEditor.ts:102-147`): Drag stops when the cursor leaves the track because `closest(".timeline-track")` fails; document listeners also stay alive if the component unmounts mid-drag. Capture the track element on mousedown, compute positions from it, and remove listeners in a cleanup.
 - **Keyboard shortcuts refire effect each render** (`frontend/src/components/video-editor/VideoEditorWorkspace.tsx:14-46`): Dependency on the mutable `videoEditor` object reattaches listeners every render, adding overhead and risking stale closures. Memoize handlers or depend only on stable callbacks.
 - **Unused/redundant pieces** (`backend/video/watcher.go:18,124-145`, `frontend/src/components/video-drawer/VideoLibraryDrawer.tsx:111-113`): `watchedFolders` is populated but never read; the `useMemo` around `videos` is a no-op. Remove or use them to reduce noise.
-- **Inconsistent import style despite aliases** (`frontend/src/components/video-drawer/VideoLibraryDrawer.tsx:4-12`, `frontend/src/components/video-editor/ExportDialog.tsx:13-18`, `frontend/src/components/jobs-drawer/ExportJobsDrawer.tsx:4-6`): Long relative `wailsjs` imports bypass configured aliases, making moves brittle. Standardize on aliased imports.
 
 ## Suggested Fix Patterns
 
