@@ -2,16 +2,16 @@ package filesystem
 
 import (
 	"fmt"
-	"os"
 	"os/exec"
 	"path/filepath"
+	"runtime"
 )
 
 // OpenFile opens a file with the default application
 func OpenFile(filePath string) error {
 	var cmd *exec.Cmd
 
-	switch os := os.Getenv("GOOS"); os {
+	switch runtime.GOOS {
 	case "windows":
 		cmd = exec.Command("cmd", "/c", "start", "", filePath)
 	case "darwin":
@@ -27,7 +27,7 @@ func OpenFile(filePath string) error {
 func ShowInFolder(filePath string) error {
 	var cmd *exec.Cmd
 
-	switch os := os.Getenv("GOOS"); os {
+	switch runtime.GOOS {
 	case "windows":
 		cmd = exec.Command("explorer", "/select,", filePath)
 	case "darwin":
@@ -49,7 +49,7 @@ func OpenFolder(folderPath string) error {
 
 	var cmd *exec.Cmd
 
-	switch os := os.Getenv("GOOS"); os {
+	switch runtime.GOOS {
 	case "windows":
 		cmd = exec.Command("explorer", folderPath)
 	case "darwin":
