@@ -2,12 +2,14 @@ import { useState, useEffect, useRef } from "react";
 import { VideoPlayer } from "./VideoPlayer";
 import { Timeline } from "./Timeline";
 import { ExportDialog } from "./ExportDialog";
+import { KeyboardShortcutsDialog } from "./KeyboardShortcutsDialog";
 import { useVideoEditor } from "@/hooks/useVideoEditor";
 import { useVideo } from "@/hooks/useVideo";
 
 export function VideoEditorWorkspace() {
   const { currentVideo } = useVideo();
   const [showExportDialog, setShowExportDialog] = useState(false);
+  const [showShortcutsDialog, setShowShortcutsDialog] = useState(false);
   const videoEditor = useVideoEditor();
   const prevVideoPathRef = useRef<string>("");
 
@@ -20,6 +22,25 @@ export function VideoEditorWorkspace() {
         e.target instanceof HTMLInputElement ||
         e.target instanceof HTMLTextAreaElement
       ) {
+        return;
+      }
+
+      // Ctrl/Cmd + S - Open export dialog (always available)
+      if ((e.ctrlKey || e.metaKey) && e.code === "KeyS") {
+        e.preventDefault();
+        setShowExportDialog(true);
+        return;
+      }
+
+      // ? - Show shortcuts (always available)
+      if (e.key === "?" && !showExportDialog) {
+        e.preventDefault();
+        setShowShortcutsDialog(true);
+        return;
+      }
+
+      // Disable other shortcuts when dialogs are open
+      if (showExportDialog || showShortcutsDialog) {
         return;
       }
 
@@ -39,11 +60,41 @@ export function VideoEditorWorkspace() {
         e.preventDefault();
         videoEditor.handleSkipForward();
       }
+
+      // I - Set In point (start marker)
+      if (e.code === "KeyI") {
+        e.preventDefault();
+        videoEditor.handleSetStartTime();
+      }
+
+      // O - Set Out point (end marker)
+      if (e.code === "KeyO") {
+        e.preventDefault();
+        videoEditor.handleSetEndTime();
+      }
+
+      // X - Clear markers
+      if (e.code === "KeyX") {
+        e.preventDefault();
+        videoEditor.handleClearMarkers();
+      }
+
+      // Home - Jump to start
+      if (e.code === "Home") {
+        e.preventDefault();
+        videoEditor.handleJumpToStart();
+      }
+
+      // End - Jump to end
+      if (e.code === "End") {
+        e.preventDefault();
+        videoEditor.handleJumpToEnd();
+      }
     };
 
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [currentVideo, videoEditor]);
+  }, [currentVideo, videoEditor, showExportDialog, showShortcutsDialog]);
 
   // Reset trim points when video changes (track by path)
   useEffect(() => {
@@ -74,7 +125,11 @@ export function VideoEditorWorkspace() {
           videoEditor={videoEditor}
         />
 
-        <Timeline fileName={currentVideo.fileName} videoEditor={videoEditor} />
+        <Timeline
+          fileName={currentVideo.fileName}
+          videoEditor={videoEditor}
+          onShowShortcuts={() => setShowShortcutsDialog(true)}
+        />
       </div>
 
       <ExportDialog
@@ -84,6 +139,11 @@ export function VideoEditorWorkspace() {
         currentVideoPath={currentVideo.path}
         startTime={videoEditor.startTime}
         endTime={videoEditor.endTime}
+      />
+
+      <KeyboardShortcutsDialog
+        open={showShortcutsDialog}
+        onOpenChange={setShowShortcutsDialog}
       />
     </>
   );

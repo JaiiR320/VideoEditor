@@ -17,6 +17,9 @@ export type VideoEditor = {
   handleStartDrag: (e: React.MouseEvent<HTMLDivElement>) => void;
   handleEndDrag: (e: React.MouseEvent<HTMLDivElement>) => void;
   handlePlayheadDrag: (e: React.MouseEvent<HTMLDivElement>) => void;
+  handleJumpToStart: () => void;
+  handleJumpToEnd: () => void;
+  handleClearMarkers: () => void;
   resetTrimPoints: () => void;
 };
 
@@ -72,19 +75,23 @@ export function useVideoEditor(): VideoEditor {
 
   const handleSkipForward = () => {
     if (videoRef.current) {
-      videoRef.current.currentTime = Math.min(
+      const newTime = Math.min(
         videoRef.current.currentTime + 10,
         duration,
       );
+      videoRef.current.currentTime = newTime;
+      setCurrentTime(newTime);
     }
   };
 
   const handleSkipBackward = () => {
     if (videoRef.current) {
-      videoRef.current.currentTime = Math.max(
+      const newTime = Math.max(
         videoRef.current.currentTime - 10,
         0,
       );
+      videoRef.current.currentTime = newTime;
+      setCurrentTime(newTime);
     }
   };
 
@@ -152,6 +159,25 @@ export function useVideoEditor(): VideoEditor {
   const handleEndDrag = createDragHandler("end");
   const handlePlayheadDrag = createDragHandler("playhead");
 
+  const handleJumpToStart = () => {
+    if (videoRef.current) {
+      videoRef.current.currentTime = 0;
+      setCurrentTime(0);
+    }
+  };
+
+  const handleJumpToEnd = () => {
+    if (videoRef.current) {
+      videoRef.current.currentTime = duration;
+      setCurrentTime(duration);
+    }
+  };
+
+  const handleClearMarkers = () => {
+    setStartTime(0);
+    setEndTime(duration);
+  };
+
   const resetTrimPoints = () => {
     setStartTime(0);
     setEndTime(0);
@@ -177,6 +203,9 @@ export function useVideoEditor(): VideoEditor {
     handleStartDrag,
     handleEndDrag,
     handlePlayheadDrag,
+    handleJumpToStart,
+    handleJumpToEnd,
+    handleClearMarkers,
     resetTrimPoints,
   };
 }

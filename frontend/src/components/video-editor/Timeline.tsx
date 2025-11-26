@@ -1,19 +1,55 @@
 import { formatTime } from "@/lib/formatters";
 import type { VideoEditor } from "@/hooks/useVideoEditor";
+import { Button } from "@/components/ui/button";
 
 interface TimelineProps {
   fileName: string;
   videoEditor: VideoEditor;
+  onShowShortcuts?: () => void;
 }
 
-export function Timeline({ fileName, videoEditor }: TimelineProps) {
+export function Timeline({ fileName, videoEditor, onShowShortcuts }: TimelineProps) {
   if (videoEditor.duration === 0) {
     return null;
   }
 
   return (
     <div className="border-border bg-card space-y-4 border-t p-4">
-      <div className="text-foreground text-lg font-medium">{fileName}</div>
+      <div className="flex items-center justify-between">
+        <div className="text-foreground text-lg font-medium">{fileName}</div>
+        {onShowShortcuts && (
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={onShowShortcuts}
+            className="text-muted-foreground hover:text-foreground"
+          >
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              className="mr-1.5"
+            >
+              <rect width="20" height="16" x="2" y="4" rx="2" />
+              <path d="M6 8h.01" />
+              <path d="M10 8h.01" />
+              <path d="M14 8h.01" />
+              <path d="M18 8h.01" />
+              <path d="M8 12h.01" />
+              <path d="M12 12h.01" />
+              <path d="M16 12h.01" />
+              <path d="M7 16h10" />
+            </svg>
+            Shortcuts
+          </Button>
+        )}
+      </div>
 
       {/* Timeline visualization */}
       <div className="space-y-3">
