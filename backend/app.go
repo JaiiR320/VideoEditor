@@ -65,23 +65,15 @@ func (a *App) Shutdown(ctx context.Context) {
 // loadConfig loads the config from the user's config directory
 func (a *App) loadConfig() {
 	cfg, configPath, err := config.Load()
+	a.configPath = configPath
+
 	if err != nil {
 		fmt.Printf("Failed to load config: %v\n", err)
-		// Best effort: build a default config path if load didn't return one
-		if configPath == "" {
-			if userDir, dirErr := os.UserConfigDir(); dirErr == nil {
-				appConfigDir := filepath.Join(userDir, "VideoEditor")
-				os.MkdirAll(appConfigDir, 0755)
-				configPath = filepath.Join(appConfigDir, "config.json")
-			}
-		}
-		a.configPath = configPath
 		a.config = &config.Config{}
 		return
 	}
 
 	a.config = cfg
-	a.configPath = configPath
 }
 
 // saveConfig saves the config to disk
@@ -189,28 +181,45 @@ func (a *App) SelectHomeFolder() (string, error) {
 		return "", nil
 	}
 
-	// Stop watching old folder
-	if a.config.HomeFolder != "" && a.videoWatcher != nil {
-		a.videoWatcher.StopWatching(a.config.HomeFolder)
-	}
+	oldFolder := a.config.HomeFolder
 
-	// Save to config
+	// Save config FIRST before making state changes
 	a.config.HomeFolder = folderPath
 	if err := a.saveConfig(); err != nil {
+		a.config.HomeFolder = oldFolder // Rollback
 		return "", fmt.Errorf("failed to save config: %w", err)
 	}
 
-	// Clear video cache when folder changes
+	// Clear caches (now that save succeeded)
 	a.videoCache.Invalidate()
 
-	// Clear thumbnail cache when changing folders to prevent unbounded growth
 	if err := thumbnail.ClearCache(); err != nil {
 		fmt.Printf("Warning: Failed to clear thumbnail cache: %v\n", err)
 	}
 
-	// Start watching new folder
+	// Update watcher (with proper error handling)
 	if a.videoWatcher != nil {
-		a.videoWatcher.StartWatching(folderPath)
+		// Stop watching old folder
+		if oldFolder != "" {
+			if err := a.videoWatcher.StopWatching(oldFolder); err != nil {
+				fmt.Printf("Warning: Failed to stop watching old folder: %v\n", err)
+				// Continue anyway - not critical
+			}
+		}
+
+		// Start watching new folder - this IS critical
+		if err := a.videoWatcher.StartWatching(folderPath); err != nil {
+			// Critical failure - rollback everything
+			a.config.HomeFolder = oldFolder
+			a.saveConfig() // Try to restore config (best effort)
+
+			// Try to restart old watcher (best effort)
+			if oldFolder != "" {
+				a.videoWatcher.StartWatching(oldFolder)
+			}
+
+			return "", fmt.Errorf("failed to watch folder: %w", err)
+		}
 	}
 
 	return folderPath, nil

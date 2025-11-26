@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
@@ -54,40 +54,39 @@ export function ExportDialog({
   const [exportName, setExportName] = useState("");
   const [targetSize, setTargetSize] = useState("10");
   const [preset, setPreset] = useState<"10mb" | "25mb" | "custom">("10mb");
-  const targetSizeNumber = parseInt(targetSize);
-  const customSizeInvalid =
-    preset === "custom" &&
-    (!targetSize || Number.isNaN(targetSizeNumber) || targetSizeNumber <= 0);
 
-  // Use default name when dialog opens and user hasn't customized it
+  // Memoized derived values
+  const targetSizeNumber = useMemo(() => parseInt(targetSize), [targetSize]);
+
+  const customSizeInvalid = useMemo(
+    () =>
+      preset === "custom" &&
+      (!targetSize || Number.isNaN(targetSizeNumber) || targetSizeNumber <= 0),
+    [preset, targetSize, targetSizeNumber]
+  );
+
   const effectiveExportName = exportName || defaultExportName;
 
-  // Load preferences and last export folder from backend on mount
+  // Load initial data on mount
   useEffect(() => {
-    GetExportPreferences()
-      .then((prefs) => {
-        if (prefs) {
-          setPreset(prefs.preset as "10mb" | "25mb" | "custom");
-          setTargetSize(prefs.targetSize.toString());
-        }
-      })
-      .catch((err) => console.error("Failed to load export preferences:", err));
+    async function loadInitialData() {
+      // Load preferences
+      const prefs = await GetExportPreferences().catch(() => null);
+      if (prefs) {
+        setPreset(prefs.preset as "10mb" | "25mb" | "custom");
+        setTargetSize(prefs.targetSize.toString());
+      }
 
-    GetExportFolder()
-      .then((folder) => {
-        if (folder) {
-          setExportPath(folder);
-        }
-      })
-      .catch((err) => console.error("Failed to load export folder:", err));
-    GetHomeFolder()
-      .then((folder) => {
-        if (folder) {
-          setHomeFolder(folder);
-          setExportPath((prev) => prev || folder);
-        }
-      })
-      .catch((err) => console.error("Failed to load home folder:", err));
+      // Load folders and determine export path in one go
+      const [exportFolder, homeFolder] = await Promise.all([
+        GetExportFolder().catch(() => ""),
+        GetHomeFolder().catch(() => ""),
+      ]);
+
+      setHomeFolder(homeFolder);
+      setExportPath(exportFolder || homeFolder);
+    }
+    loadInitialData();
   }, []);
 
   const handleOpenChange = (newOpen: boolean) => {

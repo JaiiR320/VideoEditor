@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, useMemo } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { Drawer, DrawerContent } from "@/components/ui/drawer";
 import { VideoList } from "./VideoLibraryList";
 import {
@@ -83,16 +83,6 @@ export function VideoLibraryDrawer({
     loadHomeFolder();
   }, [loadHomeFolder]);
 
-  // Auto-load videos when drawer opens (if home folder is set)
-  useEffect(() => {
-    if (open && homeFolder && videos.length === 0) {
-      // Load videos from cache or disk
-      GetVideosFromHomeFolder()
-        .then((videoList) => setVideos(videoList || []))
-        .catch((error) => console.error("Failed to load videos:", error));
-    }
-  }, [open, homeFolder, videos.length]);
-
   // Listen for video folder changes from fsnotify
   useEffect(() => {
     const handleVideosUpdated = (updatedVideos: video.File[]) => {
@@ -108,14 +98,11 @@ export function VideoLibraryDrawer({
     };
   }, []);
 
-  // Memoize videos to prevent unnecessary re-renders
-  const memoizedVideos = useMemo(() => videos, [videos]);
-
   return (
     <Drawer direction="left" open={open} onOpenChange={onOpenChange}>
       <DrawerContent className="h-full w-[400px] border-r border-slate-700 bg-slate-800">
         <VideoList
-          videos={memoizedVideos}
+          videos={videos}
           onVideoSelect={handleLoadVideo}
           homeFolder={homeFolder}
           onSelectFolder={handleSelectFolder}
