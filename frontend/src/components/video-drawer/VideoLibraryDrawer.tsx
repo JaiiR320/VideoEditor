@@ -31,9 +31,17 @@ export function VideoLibraryDrawer({
     try {
       const folder = await GetHomeFolder();
       setHomeFolder(folder);
-      // Don't auto-load videos - let user click refresh or select folder
+
+      // If folder is set, load videos automatically
+      if (folder) {
+        setLoading(true);
+        const videoList = await GetVideosFromHomeFolder();
+        setVideos(videoList || []);
+        setLoading(false);
+      }
     } catch (error) {
       console.error("Failed to load home folder:", error);
+      setLoading(false);
     }
   }, []);
 
