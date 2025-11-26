@@ -1,8 +1,6 @@
 # REFACTORS
 
 ## High Priority
-- **Export dialog blocks default filenames** (`frontend/src/components/video-editor/ExportDialog.tsx:268-283`): Export button is disabled when `exportName` is empty even though a default is derived, so users can’t export without typing. Use the derived `effectiveExportName` for validation and submission.
-- **Export jobs accept zero/invalid inputs** (`backend/export/export.go:66-143`, `backend/export/bitrate.go:6-18`, `frontend/src/components/video-editor/ExportDialog.tsx:135-144`): StartExport doesn’t guard start/end times or target size; zero-length clips and NaN/negative sizes flow into bitrate math and FFmpeg, producing failures or nonsense bitrates. Validate duration > 0, start < end, targetSizeMB > 0, and output path existence before spawning FFmpeg, and mirror checks in the dialog with inline errors.
 - **Config persistence can fail silently after a load error** (`backend/app.go:58-79,176-220`): When config load fails, `configPath` stays empty and saves are still attempted (errors often ignored), so preferences/jobs can be dropped. Ensure `configPath` is set even on load errors and propagate/log save failures at each setter.
 - **File watcher errors can crash on startup** (`backend/app.go:37-49,115-134,171-192`): If fsnotify creation fails, Startup still calls `a.videoWatcher.StartWatching`, causing a nil dereference when a home folder exists or is selected. Short-circuit when watcher init fails and surface the error instead of proceeding.
 

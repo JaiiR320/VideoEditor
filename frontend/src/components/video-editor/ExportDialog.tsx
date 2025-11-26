@@ -84,9 +84,7 @@ export function ExportDialog({
       .then((folder) => {
         if (folder) {
           setHomeFolder(folder);
-          if (!exportPath) {
-            setExportPath(folder);
-          }
+          setExportPath((prev) => prev || folder);
         }
       })
       .catch((err) => console.error("Failed to load home folder:", err));
