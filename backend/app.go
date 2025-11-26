@@ -55,6 +55,11 @@ func (a *App) Shutdown(ctx context.Context) {
 	if a.videoWatcher != nil {
 		a.videoWatcher.Close()
 	}
+	if a.videoServer != nil {
+		if err := a.videoServer.Stop(ctx); err != nil {
+			fmt.Printf("Failed to stop video server: %v\n", err)
+		}
+	}
 }
 
 // loadConfig loads the config from the user's config directory

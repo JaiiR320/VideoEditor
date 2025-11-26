@@ -2,6 +2,7 @@ package server
 
 import (
 	"VideoEditor/backend/video"
+	"context"
 	"fmt"
 	"net/http"
 	"os"
@@ -41,6 +42,21 @@ func (vs *VideoServer) Start() {
 			fmt.Printf("Video server error: %v\n", err)
 		}
 	}()
+}
+
+// Stop gracefully shuts down the HTTP server
+func (vs *VideoServer) Stop(ctx context.Context) error {
+	if vs.server == nil {
+		return nil
+	}
+
+	if ctx == nil {
+		ctx = context.Background()
+	}
+
+	err := vs.server.Shutdown(ctx)
+	vs.server = nil
+	return err
 }
 
 // handleVideoRequest serves the currently loaded video file
