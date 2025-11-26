@@ -65,7 +65,7 @@ export function ExportJobsDrawer({
   return (
     <Drawer direction="right" open={open} onOpenChange={onOpenChange}>
       <DrawerContent className="ml-auto h-full w-[400px] border-l border-slate-700 bg-slate-800">
-        <ExportJobsPanel jobs={exportJobs} />
+        <ExportJobsPanel jobs={exportJobs} onJobsChanged={loadExportJobs} />
       </DrawerContent>
     </Drawer>
   );

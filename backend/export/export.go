@@ -173,3 +173,28 @@ func (m *Manager) updateJobStatus(jobID, status string, errorMsg string) {
 		m.onStatusChange(jobID, status)
 	}
 }
+
+// DeleteJob removes a job from the manager
+func (m *Manager) DeleteJob(jobID string) error {
+	m.mutex.Lock()
+	defer m.mutex.Unlock()
+
+	if _, exists := m.jobs[jobID]; !exists {
+		return fmt.Errorf("job not found: %s", jobID)
+	}
+
+	delete(m.jobs, jobID)
+
+	// Save config to persist deletion
+	return m.saveConfig()
+}
+
+// ClearAllJobs removes all jobs from the manager
+func (m *Manager) ClearAllJobs() error {
+	m.mutex.Lock()
+	m.jobs = make(map[string]*config.ExportJob)
+	m.mutex.Unlock()
+
+	// Save config to persist clearing
+	return m.saveConfig()
+}

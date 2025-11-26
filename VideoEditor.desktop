@@ -1,0 +1,9 @@
+[Desktop Entry]
+Version=1.0
+Name=VideoEditor
+Comment=Video Editor Application
+Exec=/home/jair/Dev/VideoEditor/build/VideoEditor
+Terminal=false
+Type=Application
+Icon=/home/jair/Dev/VideoEditor/appicon.png
+StartupNotify=true

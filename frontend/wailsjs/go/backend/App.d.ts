@@ -3,6 +3,10 @@
 import {config} from '../models';
 import {video} from '../models';
 
+export function ClearAllExportJobs():Promise<void>;
+
+export function DeleteExportJob(arg1:string):Promise<void>;
+
 export function GetExportFolder():Promise<string>;
 
 export function GetExportJobs():Promise<Array<config.ExportJob>>;

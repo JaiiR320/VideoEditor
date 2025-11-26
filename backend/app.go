@@ -301,3 +301,13 @@ func (a *App) OpenExportedVideo(filePath string) error {
 func (a *App) ShowExportInFolder(filePath string) error {
 	return filesystem.ShowInFolder(filePath)
 }
+
+// DeleteExportJob removes a single export job
+func (a *App) DeleteExportJob(jobID string) error {
+	return a.exportManager.DeleteJob(jobID)
+}
+
+// ClearAllExportJobs removes all export jobs
+func (a *App) ClearAllExportJobs() error {
+	return a.exportManager.ClearAllJobs()
+}
