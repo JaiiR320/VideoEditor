@@ -177,15 +177,16 @@ func (m *Manager) updateJobStatus(jobID, status string, errorMsg string) {
 // DeleteJob removes a job from the manager
 func (m *Manager) DeleteJob(jobID string) error {
 	m.mutex.Lock()
-	defer m.mutex.Unlock()
 
 	if _, exists := m.jobs[jobID]; !exists {
+		m.mutex.Unlock()
 		return fmt.Errorf("job not found: %s", jobID)
 	}
 
 	delete(m.jobs, jobID)
+	m.mutex.Unlock()
 
-	// Save config to persist deletion
+	// Save config to persist deletion (unlock first to avoid deadlock)
 	return m.saveConfig()
 }
 
