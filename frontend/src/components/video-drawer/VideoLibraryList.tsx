@@ -9,6 +9,7 @@ interface VideoListProps {
   onSelectFolder: () => void;
   onOpenFolder: () => void;
   loading: boolean;
+  serverURL: string;
 }
 
 export function VideoList({
@@ -18,6 +19,7 @@ export function VideoList({
   onSelectFolder,
   onOpenFolder,
   loading,
+  serverURL,
 }: VideoListProps) {
   return (
     <div className="flex h-full flex-col">
@@ -70,7 +72,7 @@ export function VideoList({
               >
                 <div className="border-border bg-background h-16 w-24 shrink-0 overflow-hidden rounded border">
                   <img
-                    src={`http://127.0.0.1:9876/thumbnail/?path=${encodeURIComponent(video.path)}`}
+                    src={`${serverURL}/thumbnail/?path=${encodeURIComponent(video.path)}`}
                     alt={video.name}
                     className="h-full w-full object-cover"
                     loading="lazy"

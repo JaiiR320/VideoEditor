@@ -17,8 +17,8 @@ type Config struct {
 
 // ExportPreferences holds user's export settings
 type ExportPreferences struct {
-	Preset     string `json:"preset"`     // "10mb", "25mb", or "custom"
-	TargetSize int    `json:"targetSize"` // In MB
+	Preset     string `json:"preset"`     // "10mb", "25mb", "nocompression", or "custom"
+	TargetSize int    `json:"targetSize"` // In MB, or -1 for no compression
 }
 
 // ExportJob represents an export task
@@ -30,7 +30,7 @@ type ExportJob struct {
 	OutputPath string  `json:"outputPath"`
 	StartTime  float64 `json:"startTime"`
 	EndTime    float64 `json:"endTime"`
-	TargetSize int     `json:"targetSize"`
+	TargetSize int     `json:"targetSize"` // In MB, or -1 for no compression
 	ActualSize int64   `json:"actualSize,omitempty"` // Actual file size in bytes
 	CreatedAt  string  `json:"createdAt"`            // Changed from time.Time to string for JSON compatibility
 }

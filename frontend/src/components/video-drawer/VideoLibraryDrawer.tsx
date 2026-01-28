@@ -5,6 +5,7 @@ import {
   SelectHomeFolder,
   GetHomeFolder,
   GetVideosFromHomeFolder,
+  GetVideoServerURL,
   LoadVideoFromPath,
   OpenHomeFolder,
 } from "wailsjs/go/backend/App";
@@ -26,6 +27,7 @@ export function VideoLibraryDrawer({
   const [homeFolder, setHomeFolder] = useState<string>("");
   const [videos, setVideos] = useState<video.File[]>([]);
   const [loading, setLoading] = useState(false);
+  const [serverURL, setServerURL] = useState<string>("");
 
   const loadHomeFolder = useCallback(async () => {
     try {
@@ -102,6 +104,7 @@ export function VideoLibraryDrawer({
 
   useEffect(() => {
     loadHomeFolder();
+    GetVideoServerURL().then(setServerURL).catch(console.error);
   }, [loadHomeFolder]);
 
   // Listen for video folder changes from fsnotify
@@ -128,6 +131,7 @@ export function VideoLibraryDrawer({
           onSelectFolder={handleSelectFolder}
           onOpenFolder={handleOpenFolder}
           loading={loading}
+          serverURL={serverURL}
         />
       </DrawerContent>
     </Drawer>

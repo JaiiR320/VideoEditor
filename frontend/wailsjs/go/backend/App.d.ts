@@ -15,6 +15,8 @@ export function GetExportPreferences():Promise<config.ExportPreferences>;
 
 export function GetHomeFolder():Promise<string>;
 
+export function GetVideoServerURL():Promise<string>;
+
 export function GetVideosFromHomeFolder():Promise<Array<video.File>>;
 
 export function LoadVideoFromPath(arg1:string):Promise<video.FileData>;

@@ -109,22 +109,37 @@ func (m *Manager) processExport(jobID, sourcePath string) {
 	// Update status to processing
 	m.updateJobStatus(jobID, "processing", "")
 
-	// Calculate duration and bitrate
+	// Calculate duration
 	duration := job.EndTime - job.StartTime
-	targetBitrate := CalculateBitrate(job.TargetSize, duration)
 
-	// Build FFmpeg command
-	args := []string{
-		"-i", sourcePath,
-		"-ss", fmt.Sprintf("%.3f", job.StartTime),
-		"-t", fmt.Sprintf("%.3f", duration),
-		"-c:v", "libx264",
-		"-b:v", fmt.Sprintf("%dk", targetBitrate),
-		"-c:a", "aac",
-		"-b:a", "128k",
-		"-movflags", "+faststart",
-		"-y",
-		job.OutputPath,
+	// Build FFmpeg command based on target size
+	var args []string
+	if job.TargetSize == -1 {
+		// Stream copy mode - no re-encoding
+		args = []string{
+			"-i", sourcePath,
+			"-ss", fmt.Sprintf("%.3f", job.StartTime),
+			"-t", fmt.Sprintf("%.3f", duration),
+			"-c", "copy",
+			"-movflags", "+faststart",
+			"-y",
+			job.OutputPath,
+		}
+	} else {
+		// Re-encoding mode with target bitrate
+		targetBitrate := CalculateBitrate(job.TargetSize, duration)
+		args = []string{
+			"-i", sourcePath,
+			"-ss", fmt.Sprintf("%.3f", job.StartTime),
+			"-t", fmt.Sprintf("%.3f", duration),
+			"-c:v", "libx264",
+			"-b:v", fmt.Sprintf("%dk", targetBitrate),
+			"-c:a", "aac",
+			"-b:a", "128k",
+			"-movflags", "+faststart",
+			"-y",
+			job.OutputPath,
+		}
 	}
 
 	cmd := exec.Command("ffmpeg", args...)

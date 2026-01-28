@@ -4,15 +4,19 @@ import (
 	"VideoEditor/backend/video"
 	"context"
 	"fmt"
+	"net"
 	"net/http"
 	"os"
 	"path/filepath"
 	"strings"
 )
 
+const defaultAddr = "127.0.0.1:9876"
+
 // VideoServer wraps the HTTP server for serving videos and thumbnails
 type VideoServer struct {
 	server             *http.Server
+	listener           net.Listener
 	getCurrentFilePath func() string
 	generateThumbnail  func(string) ([]byte, error)
 }
@@ -25,23 +29,45 @@ func New(getCurrentFilePath func() string, generateThumbnail func(string) ([]byt
 	}
 }
 
-// Start starts the HTTP server on port 9876
-func (vs *VideoServer) Start() {
+// Start starts the HTTP server, trying port 9876 first then falling back to any available port
+func (vs *VideoServer) Start() error {
 	mux := http.NewServeMux()
 
 	mux.HandleFunc("/video", vs.handleVideoRequest)
 	mux.HandleFunc("/thumbnail/", vs.handleThumbnailRequest)
 
+	// Try the default address first, fall back to OS-assigned port
+	listener, err := net.Listen("tcp", defaultAddr)
+	if err != nil {
+		fmt.Printf("Port 9876 unavailable, selecting an open port: %v\n", err)
+		listener, err = net.Listen("tcp", "127.0.0.1:0")
+		if err != nil {
+			return fmt.Errorf("failed to start video server: %w", err)
+		}
+	}
+	vs.listener = listener
+
 	vs.server = &http.Server{
-		Addr:    "127.0.0.1:9876",
 		Handler: mux,
 	}
 
+	fmt.Printf("Video server listening on %s\n", vs.listener.Addr().String())
+
 	go func() {
-		if err := vs.server.ListenAndServe(); err != nil && err != http.ErrServerClosed {
+		if err := vs.server.Serve(vs.listener); err != nil && err != http.ErrServerClosed {
 			fmt.Printf("Video server error: %v\n", err)
 		}
 	}()
+
+	return nil
+}
+
+// BaseURL returns the base URL of the running video server (e.g. "http://127.0.0.1:9876")
+func (vs *VideoServer) BaseURL() string {
+	if vs.listener == nil {
+		return ""
+	}
+	return fmt.Sprintf("http://%s", vs.listener.Addr().String())
 }
 
 // Stop gracefully shuts down the HTTP server

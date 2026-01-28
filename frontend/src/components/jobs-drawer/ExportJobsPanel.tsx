@@ -78,7 +78,8 @@ export function ExportJobsPanel({ jobs, onJobsChanged }: ExportJobsPanelProps) {
         statusColor: getStatusColor(job.status),
         statusIcon: getStatusIcon(job.status),
         durationLabel: formatTime(job.endTime - job.startTime),
-        targetSizeLabel: `${job.targetSize} MB`,
+        targetSizeLabel:
+          job.targetSize === -1 ? "No Compression" : `${job.targetSize} MB`,
         actualSizeLabel: job.actualSize ? formatFileSize(job.actualSize) : null,
         clipRangeLabel: `${formatTime(job.startTime)} - ${formatTime(job.endTime)}`,
         createdLabel: formatDate(job.createdAt),

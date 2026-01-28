@@ -26,6 +26,10 @@ export function GetHomeFolder() {
   return window['go']['backend']['App']['GetHomeFolder']();
 }
 
+export function GetVideoServerURL() {
+  return window['go']['backend']['App']['GetVideoServerURL']();
+}
+
 export function GetVideosFromHomeFolder() {
   return window['go']['backend']['App']['GetVideosFromHomeFolder']();
 }

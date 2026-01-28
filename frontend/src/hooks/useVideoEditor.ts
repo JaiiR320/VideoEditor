@@ -75,10 +75,7 @@ export function useVideoEditor(): VideoEditor {
 
   const handleSkipForward = () => {
     if (videoRef.current) {
-      const newTime = Math.min(
-        videoRef.current.currentTime + 10,
-        duration,
-      );
+      const newTime = Math.min(videoRef.current.currentTime + 10, duration);
       videoRef.current.currentTime = newTime;
       setCurrentTime(newTime);
     }
@@ -86,10 +83,7 @@ export function useVideoEditor(): VideoEditor {
 
   const handleSkipBackward = () => {
     if (videoRef.current) {
-      const newTime = Math.max(
-        videoRef.current.currentTime - 10,
-        0,
-      );
+      const newTime = Math.max(videoRef.current.currentTime - 10, 0);
       videoRef.current.currentTime = newTime;
       setCurrentTime(newTime);
     }

@@ -17,6 +17,7 @@ VideoEditor is a desktop video editing application built with **Wails v2** (Go +
 ## Development Commands
 
 ### Running the Application
+
 ```bash
 # Development mode with hot reload
 wails dev
@@ -25,6 +26,7 @@ wails dev
 ```
 
 ### Frontend Development
+
 ```bash
 cd frontend
 
@@ -42,6 +44,7 @@ pnpm lint
 ```
 
 ### Building for Production
+
 ```bash
 # Build redistributable binary
 wails build
@@ -54,7 +57,8 @@ wails build
 **Entry Point**: `main.go` - Creates the Wails app and binds the `App` struct  
 **Core Logic**: `backend/app.go` - Main app struct and Wails method bindings
 
-#### Backend Directory Structure:
+#### Backend Directory Structure
+
 ```
 backend/
 ├── app.go                  # Main App struct with Wails-exposed methods
@@ -76,7 +80,7 @@ backend/
     └── operations.go      # File system utilities
 ```
 
-#### Key Backend Components:
+#### Key Backend Components
 
 1. **Config Management** (`~/.config/VideoEditor/config.json`):
    - Stores home folder path, export folder, export jobs, and user preferences
@@ -113,8 +117,10 @@ backend/
    - Bitrate calculated to hit target file size (with 10% overhead buffer)
    - Uses FFmpeg with libx264 video codec and AAC audio
 
-#### Wails-Exposed Methods:
+#### Wails-Exposed Methods
+
 All public methods on the `App` struct in `backend/app.go` are automatically exposed to the frontend:
+
 - **Video Loading**: `OpenVideoFile()`, `LoadVideoFromPath()`, `GetVideosFromHomeFolder()`
 - **Folder Management**: `SelectHomeFolder()`, `GetHomeFolder()`, `SelectExportFolder()`, `GetExportFolder()`
 - **Export Operations**: `StartExport()`, `GetExportJobs()`, `CancelExport()`
@@ -127,7 +133,8 @@ The `App` struct coordinates between the modular backend packages, delegating fu
 
 **Entry Point**: `frontend/src/main.tsx` → `App.tsx`
 
-#### Directory Structure:
+#### Directory Structure
+
 ```
 frontend/src/
 ├── components/
@@ -140,7 +147,7 @@ frontend/src/
 └── types/                # TypeScript type definitions
 ```
 
-#### Architecture Patterns:
+#### Architecture Patterns
 
 1. **Context API for Global State**:
    - `VideoContext` (`contexts/VideoContext.tsx`) - Manages currently selected video
@@ -162,7 +169,7 @@ frontend/src/
    - Event listeners: `EventsOn(eventName, callback)` and `EventsOff(eventName, callback)`
    - Events used: `export:progress`, `export:complete`
 
-#### Key Frontend Components:
+#### Key Frontend Components
 
 - **App.tsx**: Main shell, manages home folder and drawer visibility
 - **VideoEditorWorkspace.tsx**: Main editing UI (player + timeline)
@@ -177,11 +184,13 @@ frontend/src/
 The app uses **Wails events** for real-time communication:
 
 **Backend emits:**
+
 - `export:progress` - Job status updates (pending, processing, completed, failed)
 - `export:complete` - Final completion with actual file size
 - `videos:updated` - Video list changes detected by fsnotify (includes updated list)
 
 **Frontend subscribes:**
+
 - `ExportJobsDrawer` listens to export events and updates UI incrementally
 - `VideoLibraryDrawer` listens to `videos:updated` and refreshes video list automatically
 - No polling - 100% event-driven for both exports and video folder monitoring
@@ -189,6 +198,7 @@ The app uses **Wails events** for real-time communication:
 ## Important Implementation Details
 
 ### Video Caching & Auto-Update Strategy
+
 - First call to `GetVideosFromHomeFolder()` loads from disk and caches in memory
 - Subsequent calls return cached data instantly (no disk I/O)
 - **Cache automatically managed by fsnotify** - no manual refresh needed:
@@ -200,18 +210,22 @@ The app uses **Wails events** for real-time communication:
 - **No refresh button needed** - file system is the source of truth
 
 ### Export Bitrate Calculation
+
 - Target size reduced by 10% to account for container overhead
 - Audio bitrate fixed at 128kbps
 - Remaining bitrate allocated to video
 - Ensures final file stays under user's target size
 
 ### FFmpeg Requirements
+
 - Must be installed and available in system PATH
 - Used for video export and thumbnail generation
 - Commands use: `-ss` (seek), `-t` (duration), `-b:v` (video bitrate), `-b:a` (audio bitrate)
 
 ### Config File Persistence
+
 All user preferences persist across app restarts:
+
 - Home folder selection
 - Export folder selection
 - Export jobs (even incomplete ones)
@@ -220,6 +234,7 @@ All user preferences persist across app restarts:
 ## ESLint Configuration
 
 The project uses flat config (`eslint.config.js`) with:
+
 - TypeScript ESLint
 - React Hooks plugin
 - React Refresh plugin (configured to allow context exports)
@@ -229,6 +244,7 @@ The project uses flat config (`eslint.config.js`) with:
 ## Wails Bindings
 
 Wails automatically generates TypeScript bindings in `frontend/wailsjs/`:
+
 - **DO NOT** edit these files manually
 - Regenerated on `wails dev` or `wails build`
 - Import Go methods: `import { MethodName } from '../wailsjs/go/main/App'`
@@ -258,3 +274,9 @@ Wails automatically generates TypeScript bindings in `frontend/wailsjs/`:
 - User config: `~/.config/VideoEditor/config.json`
 - Thumbnail cache: `~/.cache/VideoEditor/thumbnails/`
 - Video server: `http://127.0.0.1:9876`
+
+## SPECAL INSTRUCTIONS
+
+ALWAYS FOLLOW THESE INSTRUCTIONS, DO NOT FORGET!
+
+- to test the app after you are done making large changes, run the `wails build` command at the root of the project.

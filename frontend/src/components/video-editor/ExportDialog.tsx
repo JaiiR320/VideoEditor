@@ -23,6 +23,7 @@ import { formatTime } from "@/lib/formatters";
 const EXPORT_PRESETS = [
   { id: "10mb" as const, label: "10 MB" },
   { id: "25mb" as const, label: "25 MB" },
+  { id: "nocompression" as const, label: "No Compression" },
   { id: "custom" as const, label: "Custom" },
 ];
 
@@ -53,7 +54,9 @@ export function ExportDialog({
   const [exportPath, setExportPath] = useState("");
   const [exportName, setExportName] = useState("");
   const [targetSize, setTargetSize] = useState("10");
-  const [preset, setPreset] = useState<"10mb" | "25mb" | "custom">("10mb");
+  const [preset, setPreset] = useState<
+    "10mb" | "25mb" | "nocompression" | "custom"
+  >("10mb");
 
   // Memoized derived values
   const targetSizeNumber = useMemo(() => parseInt(targetSize), [targetSize]);
@@ -73,8 +76,14 @@ export function ExportDialog({
       // Load preferences
       const prefs = await GetExportPreferences().catch(() => null);
       if (prefs) {
-        setPreset(prefs.preset as "10mb" | "25mb" | "custom");
-        setTargetSize(prefs.targetSize.toString());
+        // Handle -1 as no compression preset
+        if (prefs.targetSize === -1) {
+          setPreset("nocompression");
+          setTargetSize("-1");
+        } else {
+          setPreset(prefs.preset as "10mb" | "25mb" | "nocompression" | "custom");
+          setTargetSize(prefs.targetSize.toString());
+        }
       }
 
       // Load folders and determine export path in one go
@@ -108,7 +117,9 @@ export function ExportDialog({
     }
   };
 
-  const handlePresetChange = async (newPreset: "10mb" | "25mb" | "custom") => {
+  const handlePresetChange = async (
+    newPreset: "10mb" | "25mb" | "nocompression" | "custom",
+  ) => {
     setPreset(newPreset);
 
     let newSize = targetSize;
@@ -118,6 +129,9 @@ export function ExportDialog({
     } else if (newPreset === "25mb") {
       newSize = "25";
       setTargetSize("25");
+    } else if (newPreset === "nocompression") {
+      newSize = "-1";
+      setTargetSize("-1");
     }
 
     // Save to backend
@@ -147,7 +161,8 @@ export function ExportDialog({
     try {
       const targetSizeMB = parseInt(targetSize);
       const resolvedPath = exportPath || homeFolder;
-      if (!resolvedPath || customSizeInvalid) {
+      // Skip validation for no compression preset (targetSize === -1)
+      if (!resolvedPath || (preset !== "nocompression" && customSizeInvalid)) {
         return;
       }
 
@@ -190,7 +205,7 @@ export function ExportDialog({
                 value={exportPath}
                 onChange={(e) => setExportPath(e.target.value)}
                 placeholder={homeFolder || "Select export folder..."}
-                className="flex-1"
+                className="flex-1 bg-background"
               />
               <button
                 type="button"
@@ -211,7 +226,7 @@ export function ExportDialog({
                 value={exportName}
                 onChange={(e) => setExportName(e.target.value)}
                 placeholder={defaultExportName || "clip_name"}
-                className="flex-1"
+                className="flex-1 bg-background"
               />
               <span className="text-muted-foreground text-sm">.mp4</span>
             </div>
@@ -220,7 +235,7 @@ export function ExportDialog({
           {/* Preset Selection */}
           <div className="space-y-2">
             <Label>Compression Preset</Label>
-            <div className="grid grid-cols-3 gap-2">
+            <div className="grid grid-cols-2 gap-2">
               {EXPORT_PRESETS.map((p) => (
                 <button
                   key={p.id}
@@ -239,31 +254,33 @@ export function ExportDialog({
           </div>
 
           {/* Target Size */}
-          <div className="space-y-2">
-            <Label htmlFor="target-size">
-              Target File Size (MB)
-              {preset !== "custom" && (
-                <span className="text-muted-foreground ml-2 text-xs">
-                  (set by preset)
-                </span>
+          {preset !== "nocompression" && (
+            <div className="space-y-2">
+              <Label htmlFor="target-size">
+                Target File Size (MB)
+                {preset !== "custom" && (
+                  <span className="text-muted-foreground ml-2 text-xs">
+                    (set by preset)
+                  </span>
+                )}
+              </Label>
+              <Input
+                id="target-size"
+                type="number"
+                value={targetSize}
+                onChange={(e) => handleTargetSizeChange(e.target.value)}
+                min="1"
+                max="500"
+                disabled={preset !== "custom"}
+                className="bg-background [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+              />
+              {customSizeInvalid && (
+                <p className="text-destructive text-xs">
+                  Enter a custom size greater than 0.
+                </p>
               )}
-            </Label>
-            <Input
-              id="target-size"
-              type="number"
-              value={targetSize}
-              onChange={(e) => handleTargetSizeChange(e.target.value)}
-              min="1"
-              max="500"
-              disabled={preset !== "custom"}
-              className="[&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
-            />
-            {customSizeInvalid && (
-              <p className="text-destructive text-xs">
-                Enter a custom size greater than 0.
-              </p>
-            )}
-          </div>
+            </div>
+          )}
 
           {/* Clip Info */}
           <div className="border-border bg-background space-y-1 rounded border p-3 text-sm">
@@ -299,7 +316,10 @@ export function ExportDialog({
           <button
             type="button"
             onClick={handleExport}
-            disabled={(!exportPath && !homeFolder) || customSizeInvalid}
+            disabled={
+              (!exportPath && !homeFolder) ||
+              (preset !== "nocompression" && customSizeInvalid)
+            }
             className="bg-primary text-primary-foreground hover:bg-primary/90 disabled:bg-muted disabled:text-muted-foreground rounded-md px-4 py-2 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-70"
           >
             Export

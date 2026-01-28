@@ -10,6 +10,7 @@ import (
 	"context"
 	"fmt"
 	"os"
+	"os/exec"
 	"path/filepath"
 
 	"github.com/wailsapp/wails/v2/pkg/runtime"
@@ -37,6 +38,7 @@ func NewApp() *App {
 func (a *App) Startup(ctx context.Context) {
 	a.ctx = ctx
 	a.loadConfig()
+	a.checkFFmpeg()
 	a.initExportManager()
 	a.initVideoCache()
 	a.startVideoServer()
@@ -47,6 +49,18 @@ func (a *App) Startup(ctx context.Context) {
 	// Start watching home folder if it's already set
 	if a.config.HomeFolder != "" && a.videoWatcher != nil {
 		a.videoWatcher.StartWatching(a.config.HomeFolder)
+	}
+}
+
+// checkFFmpeg verifies that FFmpeg is installed and accessible
+func (a *App) checkFFmpeg() {
+	_, err := exec.LookPath("ffmpeg")
+	if err != nil {
+		runtime.MessageDialog(a.ctx, runtime.MessageDialogOptions{
+			Type:    runtime.WarningDialog,
+			Title:   "FFmpeg Not Found",
+			Message: "FFmpeg is required for video exports and thumbnails but was not found in your system PATH.\n\nPlease install FFmpeg and restart the application.\n\nOn Ubuntu/Debian: sudo apt install ffmpeg\nOn Fedora: sudo dnf install ffmpeg\nOn macOS: brew install ffmpeg\nOn Windows: Download from https://ffmpeg.org/download.html",
+		})
 	}
 }
 
@@ -120,7 +134,9 @@ func (a *App) startVideoServer() {
 			return thumbnail.Generate(videoPath)
 		},
 	)
-	a.videoServer.Start()
+	if err := a.videoServer.Start(); err != nil {
+		fmt.Printf("Failed to start video server: %v\n", err)
+	}
 }
 
 // initFileWatcher initializes the file system watcher
@@ -157,9 +173,14 @@ func (a *App) LoadVideoFromPath(filePath string) (*video.FileData, error) {
 	}
 
 	return &video.FileData{
-		URL:      "http://127.0.0.1:9876/video",
+		URL:      a.videoServer.BaseURL() + "/video",
 		FileName: filepath.Base(filePath),
 	}, nil
+}
+
+// GetVideoServerURL returns the base URL of the local video server
+func (a *App) GetVideoServerURL() string {
+	return a.videoServer.BaseURL()
 }
 
 // GetVideosFromHomeFolder returns all video files in the home folder (uses cache)
